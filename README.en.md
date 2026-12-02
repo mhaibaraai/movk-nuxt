@@ -1,11 +1,11 @@
-[![Movk Nuxt](https://nuxt.mhaibaraai.cn/og-image.png)](https://nuxt.mhaibaraai.cn/)
+[![Movk Nuxt](https://nuxt.mhaibaraai.me/og-image.png)](https://nuxt.mhaibaraai.me/)
 
 English | [简体中文](./README.md)
 
 > An application toolkit for Nuxt and Vue. Generate forms from Zod schemas with AutoForm, build tables from column definitions with DataTable, and add standalone components and composables as needed. Nuxt projects can also integrate API requests, authentication, and file transfers.
 
-[![Install MCP in Cursor](https://nuxt.mhaibaraai.cn/mcp/badge.svg)](https://nuxt.mhaibaraai.cn/mcp/deeplink)
-[![Install MCP in VS Code](https://nuxt.mhaibaraai.cn/mcp/badge.svg?ide=vscode)](https://nuxt.mhaibaraai.cn/mcp/deeplink?ide=vscode)
+[![Install MCP in Cursor](https://nuxt.mhaibaraai.me/mcp/badge.svg)](https://nuxt.mhaibaraai.me/mcp/deeplink)
+[![Install MCP in VS Code](https://nuxt.mhaibaraai.me/mcp/badge.svg?ide=vscode)](https://nuxt.mhaibaraai.me/mcp/deeplink?ide=vscode)
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
 [![Nuxt](https://img.shields.io/badge/Nuxt-4-00DC82.svg)](https://nuxt.com/)
@@ -14,7 +14,7 @@ English | [简体中文](./README.md)
 [![License][license-src]][license-href]
 [![Nuxt UI][nuxt-ui-src]][nuxt-ui-href]
 
-- 📖 [Online Documentation](https://nuxt.mhaibaraai.cn)
+- 📖 [Online Documentation](https://nuxt.mhaibaraai.me)
 
 ## ✨ Features
 
@@ -102,7 +102,7 @@ createApp(App).use(router).use(movk).mount('#app')
 @import "@movk/nuxt";
 ```
 
-Wrap the root component in `<UApp>` (required for Toast / Tooltip / useMessageBox). See [Online Docs · Vue / Vite](https://nuxt.mhaibaraai.cn/docs/getting-started/vue).
+Wrap the root component in `<UApp>` (required for Toast / Tooltip / useMessageBox). See [Online Docs · Vue / Vite](https://nuxt.mhaibaraai.me/docs/getting-started/vue).
 
 ### Basic Example
 

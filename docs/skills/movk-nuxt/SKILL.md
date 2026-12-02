@@ -5,7 +5,7 @@ description: Build and maintain apps using @movk/nuxt on Nuxt 4 or Vue + Vite. U
 
 # Movk Nuxt
 
-Use this skill for applications consuming `@movk/nuxt`. Check the installed versions and identify Nuxt or Vue + Vite before choosing an API. For v1 projects, read the [migration guide](https://nuxt.mhaibaraai.cn/docs/getting-started/migration) before applying v2 examples.
+Use this skill for applications consuming `@movk/nuxt`. Check the installed versions and identify Nuxt or Vue + Vite before choosing an API. For v1 projects, read the [migration guide](https://nuxt.mhaibaraai.me/docs/getting-started/migration) before applying v2 examples.
 
 ## Choose a reference
 
@@ -21,8 +21,8 @@ Read the references matching the task. Combine them when a feature spans domains
 
 ## Set up the project
 
-- **Nuxt 4.** Install `@movk/nuxt`, `@nuxt/ui`, `zod`, and `tailwindcss`. Register `@movk/nuxt` in `modules` and the CSS entry in `css`. Configure the module under `movk`. [Nuxt installation](https://nuxt.mhaibaraai.cn/docs/getting-started/installation)
-- **Vue + Vite.** Add `movk()` from `@movk/nuxt/vite` alongside the Vue plugin. In the Vue entry, import the stylesheet and register `@movk/nuxt/vue-plugin` with `app.use()`. The standard setup also installs and registers Vue Router. Include the generated `auto-imports.d.ts` and `components.d.ts` in the app's TypeScript config. Use the project's HTTP client for requests. Movk's API client, transfer helpers, and chat transport require Nuxt. [Vue / Vite installation](https://nuxt.mhaibaraai.cn/docs/getting-started/vue)
+- **Nuxt 4.** Install `@movk/nuxt`, `@nuxt/ui`, `zod`, and `tailwindcss`. Register `@movk/nuxt` in `modules` and the CSS entry in `css`. Configure the module under `movk`. [Nuxt installation](https://nuxt.mhaibaraai.me/docs/getting-started/installation)
+- **Vue + Vite.** Add `movk()` from `@movk/nuxt/vite` alongside the Vue plugin. In the Vue entry, import the stylesheet and register `@movk/nuxt/vue-plugin` with `app.use()`. The standard setup also installs and registers Vue Router. Include the generated `auto-imports.d.ts` and `components.d.ts` in the app's TypeScript config. Use the project's HTTP client for requests. Movk's API client, transfer helpers, and chat transport require Nuxt. [Vue / Vite installation](https://nuxt.mhaibaraai.me/docs/getting-started/vue)
 
 The current package requires Nuxt UI 4.13.0+ and Zod 4.3.6+. Use one Tailwind CSS entry in either mode. Movk's stylesheet already imports Nuxt UI.
 
@@ -36,5 +36,5 @@ Wrap the root content in `UApp` for overlays, tooltips, and toasts. Movk auto-re
 ## Verify the API
 
 1. Use the installed package's public types when checking compatibility. The examples use the default component prefix and import public types from `@movk/nuxt`.
-2. Find Movk docs with the MCP server at `https://nuxt.mhaibaraai.cn/mcp` if connected. Use `search-documentation` or a domain search to get a path, then `get-documentation-page` with that path and optional `headings`. Use `get-component` or `get-component-metadata` for standalone components and `list-examples` followed by `get-example` for example code.
-3. Use the [Movk Nuxt docs](https://nuxt.mhaibaraai.cn/docs/getting-started) when MCP is unavailable. For native `U*` props and slots, consult the [Nuxt UI v4 docs](https://ui.nuxt.com/docs).
+2. Find Movk docs with the MCP server at `https://nuxt.mhaibaraai.me/mcp` if connected. Use `search-documentation` or a domain search to get a path, then `get-documentation-page` with that path and optional `headings`. Use `get-component` or `get-component-metadata` for standalone components and `list-examples` followed by `get-example` for example code.
+3. Use the [Movk Nuxt docs](https://nuxt.mhaibaraai.me/docs/getting-started) when MCP is unavailable. For native `U*` props and slots, consult the [Nuxt UI v4 docs](https://ui.nuxt.com/docs).

@@ -14,13 +14,13 @@ export type ThemeFontLink
     | { rel: 'stylesheet', href: string, id: string }
 
 /**
- * cdn.mhaibaraai.cn 提供的字体，key 即 `@font-face` 的 `font-family`。
+ * cdn.mhaibaraai.me 提供的字体，key 即 `@font-face` 的 `font-family`。
  * 新增字体须同时更新 movk-fonts 仓库的 `scripts/fonts.config.ts`，两处的名字必须逐字相同。
  * @see https://github.com/mhaibaraai/movk-fonts
  */
 export const MOVK_FONTS = {
-  'Alibaba PuHuiTi': 'https://cdn.mhaibaraai.cn/fonts/alibaba-puhuiti.css',
-  'OPPO Sans': 'https://cdn.mhaibaraai.cn/fonts/oppo-sans.css'
+  'Alibaba PuHuiTi': 'https://cdn.mhaibaraai.me/fonts/alibaba-puhuiti.css',
+  'OPPO Sans': 'https://cdn.mhaibaraai.me/fonts/oppo-sans.css'
 } as const
 
 export type MovkFontFamily = keyof typeof MOVK_FONTS

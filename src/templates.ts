@@ -195,7 +195,7 @@ declare module '@nuxt/schema' {
   interface AppConfigInput {
     /**
      * Movk UI theme configuration
-     * @see https://nuxt.mhaibaraai.cn/docs/getting-started/theme
+     * @see https://nuxt.mhaibaraai.me/docs/getting-started/theme
      */
     movk?: AppConfigUI
   }

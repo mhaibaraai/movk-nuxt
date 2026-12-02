@@ -27,10 +27,10 @@ describe('addTheme 的字体注入', () => {
     addTheme(nuxt, resolve, { font: 'Alibaba PuHuiTi' })
 
     expect(nuxt.options.app.head.link).toEqual([
-      { rel: 'preconnect', href: 'https://cdn.mhaibaraai.cn', crossorigin: '' },
+      { rel: 'preconnect', href: 'https://cdn.mhaibaraai.me', crossorigin: '' },
       {
         rel: 'stylesheet',
-        href: 'https://cdn.mhaibaraai.cn/fonts/alibaba-puhuiti.css',
+        href: 'https://cdn.mhaibaraai.me/fonts/alibaba-puhuiti.css',
         id: 'font-alibaba-puhuiti'
       }
     ])

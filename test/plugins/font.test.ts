@@ -14,14 +14,14 @@ describe('MovkFontPlugin 的字体注入', () => {
     expect(injectTags({ font: 'Alibaba PuHuiTi' })).toEqual([
       {
         tag: 'link',
-        attrs: { rel: 'preconnect', href: 'https://cdn.mhaibaraai.cn', crossorigin: '' },
+        attrs: { rel: 'preconnect', href: 'https://cdn.mhaibaraai.me', crossorigin: '' },
         injectTo: 'head'
       },
       {
         tag: 'link',
         attrs: {
           rel: 'stylesheet',
-          href: 'https://cdn.mhaibaraai.cn/fonts/alibaba-puhuiti.css',
+          href: 'https://cdn.mhaibaraai.me/fonts/alibaba-puhuiti.css',
           id: 'font-alibaba-puhuiti'
         },
         injectTo: 'head'

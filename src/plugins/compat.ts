@@ -1,6 +1,6 @@
 import type { UnpluginOptions } from 'unplugin'
 
-const DOCS_URL = 'https://nuxt.mhaibaraai.cn/docs/getting-started/vue'
+const DOCS_URL = 'https://nuxt.mhaibaraai.me/docs/getting-started/vue'
 
 /** 通配或表单元素 reset 选择器（presetWind3/4、presetUno 的 preflight 均以此开头） */
 const RESET_SELECTOR_RE = /(?:^|[}\s])(?:\*\s*,\s*::?(?:before|after)|button\s*,\s*input)\b/

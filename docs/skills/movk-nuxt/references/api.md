@@ -82,4 +82,4 @@ const transport = createChatTransport<GatewayChunk>({
 
 In `select`, use `id` to group text blocks, `delta` for incremental text, `end` to close a block, and `finished` to finish the stream. Return `undefined` to skip a chunk. The default transport fetch uses the selected Movk API endpoint and reuses its request pipeline.
 
-[API overview](https://nuxt.mhaibaraai.cn/docs/api) · [Fetch composables](https://nuxt.mhaibaraai.cn/docs/api/use-api-fetch) · [File transfers](https://nuxt.mhaibaraai.cn/docs/api/upload-download) · [SSE and chat transport](https://nuxt.mhaibaraai.cn/docs/api/stream)
+[API overview](https://nuxt.mhaibaraai.me/docs/api) · [Fetch composables](https://nuxt.mhaibaraai.me/docs/api/use-api-fetch) · [File transfers](https://nuxt.mhaibaraai.me/docs/api/upload-download) · [SSE and chat transport](https://nuxt.mhaibaraai.me/docs/api/stream)
