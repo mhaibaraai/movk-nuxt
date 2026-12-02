@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { generateZodTemplate, resolveZodOptions } from '../../src/utils/zod'
+import {
+  generateZodTemplate,
+  inlineZodLocalesInNitro,
+  optimizeZodLocalesInVite,
+  resolveZodOptions,
+  ZOD_LOCALE_NITRO_INLINE
+} from '../../src/utils/zod'
 
 const available = ['en', 'zhCN', 'zhTW', 'ja']
 
@@ -62,5 +68,39 @@ describe('generateZodTemplate', () => {
     expect(code).toContain(`import { zhCN, en } from 'zod/locales'`)
     expect(code).toContain('export const zodLocales = { zhCN, en }')
     expect(code).toContain('"requiredInputs": [undefined, null, ""]')
+  })
+})
+
+describe('inlineZodLocalesInNitro', () => {
+  it('externals 与 inline 缺省时自动初始化并写入 zod 语言包路径', () => {
+    const nitroConfig: { externals?: { inline?: unknown[] } } = {}
+    inlineZodLocalesInNitro(nitroConfig)
+    expect(nitroConfig.externals?.inline).toEqual([...ZOD_LOCALE_NITRO_INLINE])
+  })
+
+  it('保留消费方已有 inline 配置并避免重复追加', () => {
+    const customRule = /custom-pkg/
+    const nitroConfig: { externals?: { inline?: unknown[] } } = {
+      externals: { inline: [customRule, 'zod/'] }
+    }
+    inlineZodLocalesInNitro(nitroConfig)
+    inlineZodLocalesInNitro(nitroConfig)
+    expect(nitroConfig.externals?.inline).toEqual([customRule, 'zod/'])
+  })
+})
+
+describe('optimizeZodLocalesInVite', () => {
+  it('optimizeDeps 缺省时初始化并追加 zod/locales', () => {
+    const viteConfig: { optimizeDeps?: { include?: string[] } } = {}
+    optimizeZodLocalesInVite(viteConfig)
+    expect(viteConfig.optimizeDeps?.include).toEqual(['zod/locales'])
+  })
+
+  it('保留已有 include 且不重复追加', () => {
+    const viteConfig: { optimizeDeps?: { include?: string[] } } = {
+      optimizeDeps: { include: ['three', 'zod/locales'] }
+    }
+    optimizeZodLocalesInVite(viteConfig)
+    expect(viteConfig.optimizeDeps?.include).toEqual(['three', 'zod/locales'])
   })
 })
