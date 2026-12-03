@@ -1,5 +1,23 @@
 # 📋 Changelog
 
+## [2.0.0-beta.2](https://github.com/mhaibaraai/movk-nuxt/compare/v2.0.0-beta.1...v2.0.0-beta.2) (2026-12-03)
+
+### 🐛 Bug Fixes
+
+* **zod:** 修复 Nitro 服务端打包中 zod 语言包路径解析异常 ([abfddf7](https://github.com/mhaibaraai/movk-nuxt/commit/abfddf7950e0158eb0074db696c49b6ac13b932d))
+
+### 📝 Documentation
+
+* **api:** 精简并重构 API 架构设计文档 ([29fb759](https://github.com/mhaibaraai/movk-nuxt/commit/29fb7593725a552a94138c2b93fe2256b9531d17))
+
+### 🔧 Chores
+
+* **deps:** lock file maintenance ([e4903d8](https://github.com/mhaibaraai/movk-nuxt/commit/e4903d84e10b1cd379ab2e45487145ec055182ad))
+* **deps:** update ai sdk ([b6754f1](https://github.com/mhaibaraai/movk-nuxt/commit/b6754f1b8c40eec83422dfe0cb88b33a3b3fba2b))
+* **deps:** update all non-major dependencies ([6dc3b80](https://github.com/mhaibaraai/movk-nuxt/commit/6dc3b80f3691bc5b56b0973d8607e9aabb7793d5))
+* **deps:** update nuxt ([228a968](https://github.com/mhaibaraai/movk-nuxt/commit/228a968d36734d12ea6839799f0958748fff2b76))
+* 更新项目与文档域名至 mhaibaraai.me ([4818bc8](https://github.com/mhaibaraai/movk-nuxt/commit/4818bc8f6fbbfe2b1f9e228fd40337de59019d3b))
+
 ## [2.0.0-beta.1](https://github.com/mhaibaraai/movk-nuxt/compare/v1.8.3...v2.0.0-beta.1) (2026-11-27)
 
 这是 Movk Nuxt 2.0 的首个 Beta，面向使用 Nuxt UI v4 的 Nuxt 和 Vue + Vite 项目。可用 `pnpm add @movk/nuxt@beta` 试用。Movk Nuxt 2.0 正式版计划在 Nuxt UI v5 发布后推出。
