@@ -73,4 +73,4 @@ Bind `:controls="controls"` with `:schema="schema"` on the form. The custom cont
 - Set `asyncItems.deps` to a function of form state and use `asyncItems.load({ state, signal })` to fetch choices. Forward the signal so a new choice of dependency can cancel the previous request.
 - Use `MSearchForm` with the same schema and control map. Use `@submit` for explicit searches. With `sync-query` in Nuxt or Vue Router, use `@query-restore` to refresh results from restored URL values.
 
-[AutoForm quickstart](https://nuxt.mhaibaraai.cn/docs/auto-form/quickstart) · [Controls](https://nuxt.mhaibaraai.cn/docs/auto-form/controls) · [SearchForm](https://nuxt.mhaibaraai.cn/docs/auto-form/search-form)
+[AutoForm quickstart](https://nuxt.mhaibaraai.me/docs/auto-form/quickstart) · [Controls](https://nuxt.mhaibaraai.me/docs/auto-form/controls) · [SearchForm](https://nuxt.mhaibaraai.me/docs/auto-form/search-form)

@@ -1,11 +1,11 @@
-[![Movk Nuxt](https://nuxt.mhaibaraai.cn/og-image.png)](https://nuxt.mhaibaraai.cn/)
+[![Movk Nuxt](https://nuxt.mhaibaraai.me/og-image.png)](https://nuxt.mhaibaraai.me/)
 
 简体中文 | [English](./README.en.md)
 
 > 面向 Nuxt 与 Vue 的应用开发工具包。用 AutoForm 从 Zod Schema 生成表单，用 DataTable 的列配置构建表格，再按需加入独立组件和组合式函数。Nuxt 项目还可统一处理 API 请求、认证和文件传输。
 
-[![Install MCP in Cursor](https://nuxt.mhaibaraai.cn/mcp/badge.svg)](https://nuxt.mhaibaraai.cn/mcp/deeplink)
-[![Install MCP in VS Code](https://nuxt.mhaibaraai.cn/mcp/badge.svg?ide=vscode)](https://nuxt.mhaibaraai.cn/mcp/deeplink?ide=vscode)
+[![Install MCP in Cursor](https://nuxt.mhaibaraai.me/mcp/badge.svg)](https://nuxt.mhaibaraai.me/mcp/deeplink)
+[![Install MCP in VS Code](https://nuxt.mhaibaraai.me/mcp/badge.svg?ide=vscode)](https://nuxt.mhaibaraai.me/mcp/deeplink?ide=vscode)
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
 [![Nuxt](https://img.shields.io/badge/Nuxt-4-00DC82.svg)](https://nuxt.com/)
@@ -14,7 +14,7 @@
 [![License][license-src]][license-href]
 [![Nuxt UI][nuxt-ui-src]][nuxt-ui-href]
 
-- 📖 [在线文档](https://nuxt.mhaibaraai.cn)
+- 📖 [在线文档](https://nuxt.mhaibaraai.me)
 
 ## ✨ 特性
 
@@ -102,7 +102,7 @@ createApp(App).use(router).use(movk).mount('#app')
 @import "@movk/nuxt";
 ```
 
-根组件用 `<UApp>` 包裹（Toast / Tooltip / useMessageBox 必需）。详见[在线文档 · Vue / Vite](https://nuxt.mhaibaraai.cn/docs/getting-started/vue)。
+根组件用 `<UApp>` 包裹（Toast / Tooltip / useMessageBox 必需）。详见[在线文档 · Vue / Vite](https://nuxt.mhaibaraai.me/docs/getting-started/vue)。
 
 ### 基础示例
 

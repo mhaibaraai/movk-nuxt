@@ -17,7 +17,7 @@ describe('MOVK_FONTS', () => {
 
   it('地址均指向自建 CDN', () => {
     for (const href of Object.values(MOVK_FONTS)) {
-      expect(href).toMatch(/^https:\/\/cdn\.mhaibaraai\.cn\/fonts\/[a-z-]+\.css$/)
+      expect(href).toMatch(/^https:\/\/cdn\.mhaibaraai\.me\/fonts\/[a-z-]+\.css$/)
     }
   })
 })
@@ -57,7 +57,7 @@ describe('resolveFontLinks', () => {
   it('跨域字体先预连接再加载样式表', () => {
     expect(resolveFontLinks(resolveFontSource('Alibaba PuHuiTi'))).toEqual([
       // crossorigin 不可省：woff2 经 CSS 加载是 anonymous CORS 请求
-      { rel: 'preconnect', href: 'https://cdn.mhaibaraai.cn', crossorigin: '' },
+      { rel: 'preconnect', href: 'https://cdn.mhaibaraai.me', crossorigin: '' },
       { rel: 'stylesheet', href: MOVK_FONTS['Alibaba PuHuiTi'], id: 'font-alibaba-puhuiti' }
     ])
   })

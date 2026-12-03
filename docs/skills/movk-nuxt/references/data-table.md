@@ -78,4 +78,4 @@ For row events, use `@select`, `@hover`, and `@row-contextmenu`. Derive handler 
 
 Enable `column-settings` to show column controls and set `persist-key` to save preferences in the browser. Use `exportCsv({ rows: 'page' })` or `exportCsv({ rows: 'selected' })` for loaded data. To export all matching server rows, provide `serverCsvExport` and merge the context's columns, sorting, and filters with the application's search criteria.
 
-[Columns](https://nuxt.mhaibaraai.cn/docs/data-table/columns) · [Special columns](https://nuxt.mhaibaraai.cn/docs/data-table/special-columns) · [Pagination](https://nuxt.mhaibaraai.cn/docs/data-table/pagination)
+[Columns](https://nuxt.mhaibaraai.me/docs/data-table/columns) · [Special columns](https://nuxt.mhaibaraai.me/docs/data-table/special-columns) · [Pagination](https://nuxt.mhaibaraai.me/docs/data-table/pagination)

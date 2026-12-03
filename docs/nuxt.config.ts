@@ -31,7 +31,7 @@ export default defineNuxtConfig({
 
   $production: {
     site: {
-      url: 'https://nuxt.mhaibaraai.cn'
+      url: 'https://nuxt.mhaibaraai.me'
     },
     content: {
       database: { type: 'd1', bindingName: 'DB' }
@@ -168,7 +168,7 @@ export default defineNuxtConfig({
   },
 
   llms: {
-    domain: 'https://nuxt.mhaibaraai.cn',
+    domain: 'https://nuxt.mhaibaraai.me',
     title: 'Movk Nuxt',
     description: '面向 Nuxt 与 Vue 的应用开发工具包，提供 Schema 驱动的表单、可配置的数据表格、独立组件和组合式函数，支持在 Nuxt 中接入 API。',
     full: {

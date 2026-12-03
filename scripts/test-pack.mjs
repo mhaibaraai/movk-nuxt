@@ -1,5 +1,6 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
@@ -8,6 +9,65 @@ const versionOf = path => JSON.parse(readFileSync(new URL(path, import.meta.url)
 
 function run(program, args, cwd, stdio = 'inherit') {
   return execFileSync(program, args, { cwd, stdio, encoding: 'utf8' })
+}
+
+function allocatePort() {
+  return new Promise((resolvePort, reject) => {
+    const server = createServer()
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address()
+      const port = typeof address === 'object' && address ? address.port : 0
+      server.close(() => resolvePort(port))
+    })
+  })
+}
+
+async function verifyNuxtServerSsr(nuxtDir) {
+  const entry = readFileSync(join(nuxtDir, '.output/server/chunks/virtual/entry.mjs'), 'utf8')
+  if (/from ['"]\.\.\/[^'"]*zod/.test(entry)) {
+    throw new Error('The Nitro server entry contains a broken relative import to zod locales.')
+  }
+
+  const port = await allocatePort()
+  const child = spawn(process.execPath, ['.output/server/index.mjs'], {
+    cwd: nuxtDir,
+    env: { ...process.env, HOST: '127.0.0.1', PORT: String(port) },
+    stdio: ['ignore', 'pipe', 'pipe']
+  })
+  let stderr = ''
+  child.stderr.on('data', (chunk) => {
+    stderr += String(chunk)
+  })
+
+  try {
+    let response
+    for (let attempt = 0; attempt < 30; attempt++) {
+      if (child.exitCode !== null) {
+        throw new Error(`Nitro server exited early (${child.exitCode}): ${stderr}`)
+      }
+      try {
+        response = await fetch(`http://127.0.0.1:${port}/`)
+        break
+      }
+      catch {
+        await new Promise(r => setTimeout(r, 200))
+      }
+    }
+    if (!response) {
+      throw new Error(`Nitro server did not respond in time: ${stderr}`)
+    }
+    const body = await response.text()
+    if (response.status !== 200) {
+      throw new Error(`Nitro SSR returned HTTP ${response.status}: ${body}\n${stderr}`)
+    }
+    if (!body.includes('Nov 20, 2026')) {
+      throw new Error('The Nitro SSR response did not render the packaged calendar control.')
+    }
+  }
+  finally {
+    child.kill('SIGTERM')
+  }
 }
 
 function fixture(name, dependencies, files) {
@@ -72,7 +132,7 @@ const searchSchema = afz.object({ keyword: afz.string().optional() })
     ...shared,
     nuxt: '4.6.4'
   }, {
-    'nuxt.config.ts': 'export default defineNuxtConfig({ modules: [\'@movk/nuxt\'], css: [\'~/main.css\'], devtools: { enabled: false }, ui: { experimental: { componentDetection: true } } })\n',
+    'nuxt.config.ts': 'export default defineNuxtConfig({ modules: [\'@movk/nuxt\'], css: [\'~/main.css\'], devtools: { enabled: false }, movk: { zod: { locale: \'zh-CN\' } }, ui: { experimental: { componentDetection: true } } })\n',
     'tsconfig.json': '{ "extends": "./.nuxt/tsconfig.app.json" }\n',
     'app/app.vue': files['app.vue'],
     'app/main.css': files['main.css'],
@@ -101,6 +161,8 @@ export function checkAutoFormControlProps() {
   if (!html.includes('>Pin article</span>') || !html.includes('>week</span>')) {
     throw new Error('The packaged toggle controls did not render on the server.')
   }
+  run('pnpm', ['exec', 'nuxt', 'build'], nuxt)
+  await verifyNuxtServerSsr(nuxt)
 
   const vite = fixture('movk-pack-vue', {
     ...shared,

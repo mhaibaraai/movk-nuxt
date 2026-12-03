@@ -29,7 +29,7 @@ Create a D1 database named `movk-nuxt-content` and connect the `movk-nuxt` Worke
 | Build variable `CLOUDFLARE_D1_DATABASE_ID` | UUID of `movk-nuxt-content`. The generated configuration binds it as `DB`. |
 | Build secret `NUXT_GITHUB_TOKEN` | Read-only GitHub token for fetching releases during prerendering |
 
-Keep preview builds disabled unless a separate preview D1 database is configured. Verify the Worker on its `workers.dev` URL before assigning `nuxt.mhaibaraai.cn` as its custom domain.
+Keep preview builds disabled unless a separate preview D1 database is configured. Verify the Worker on its `workers.dev` URL before assigning `nuxt.mhaibaraai.me` as its custom domain.
 
 Set the following values under the Worker's runtime **Variables and Secrets**.
 

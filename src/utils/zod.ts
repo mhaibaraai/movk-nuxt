@@ -2,6 +2,34 @@ import type { MovkZodOptions } from '../runtime/types/zod-config'
 import type { ResolvedZodOptions } from '../runtime/domains/zod/apply'
 import { resolveZodLocale } from '../runtime/domains/zod/locale-map'
 
+export const ZOD_LOCALE_NITRO_INLINE = ['zod/'] as const
+
+/**
+ * Vite 8 SSR 会将 `zod/locales` 解析为物理绝对路径，Nitro 2 的 `node-externals`
+ * 对其及内部子路径（`zod/v4/locales`、`zod/v4/core` 等）反推 exports 失败后会输出损坏的相对路径；
+ * 通过 `'zod/'` 字符串 inline 规则统一内联 `zod` 及其子路径（同时避免与 `zod-*` 包误匹配及双实例问题）。
+ */
+export function inlineZodLocalesInNitro(nitroConfig: { externals?: { inline?: unknown[] } }): void {
+  nitroConfig.externals ??= {}
+  nitroConfig.externals.inline ??= []
+
+  for (const id of ZOD_LOCALE_NITRO_INLINE) {
+    if (!nitroConfig.externals.inline.includes(id)) {
+      nitroConfig.externals.inline.push(id)
+    }
+  }
+}
+
+/** 将 `zod/locales` 加入 Vite 开发期预构建列表，避免首次加载虚拟模板时触发依赖重优化 */
+export function optimizeZodLocalesInVite(viteConfig: { optimizeDeps?: { include?: string[] } }): void {
+  viteConfig.optimizeDeps ??= {}
+  viteConfig.optimizeDeps.include ??= []
+
+  if (!viteConfig.optimizeDeps.include.includes('zod/locales')) {
+    viteConfig.optimizeDeps.include.push('zod/locales')
+  }
+}
+
 export interface ResolvedZodSetup {
   options: ResolvedZodOptions
   /** 需要从 `zod/locales` 具名导入的语言 */

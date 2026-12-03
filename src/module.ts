@@ -24,6 +24,7 @@ import { defaultOptions, getDefaultApiConfig } from './utils/defaults'
 import { formatMissingCollections, resolveMovkIcons } from './utils/icons'
 import { addTheme } from './utils/theme'
 import { includeMovkUiComponents } from './utils/ui-components'
+import { inlineZodLocalesInNitro, optimizeZodLocalesInVite } from './utils/zod'
 
 export * from './runtime/types'
 
@@ -209,6 +210,10 @@ const movkModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
     if (options.zod) {
       addPlugin({ src: resolve('runtime/plugins/zod'), mode: 'all' })
+      optimizeZodLocalesInVite(nuxt.options.vite)
+      nuxt.hook('nitro:config', (nitroConfig) => {
+        inlineZodLocalesInNitro(nitroConfig)
+      })
     }
 
     const meta = await getPackageJsonMetadata(nuxt.options.rootDir)
