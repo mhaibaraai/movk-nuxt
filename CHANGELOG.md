@@ -1,5 +1,23 @@
 # 📋 Changelog
 
+## [2.0.0-beta.3](https://github.com/mhaibaraai/movk-nuxt/compare/v2.0.0-beta.2...v2.0.0-beta.3) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **data-table:** 修复索引列排序后仍显示原始行号的问题 ([d2ecfa8](https://github.com/mhaibaraai/movk-nuxt/commit/d2ecfa84772c0e43508603b72f4fa49fde4bd7b0))
+
+### 📝 Documentation
+
+* 更新文档站点图标与 Logo 资源 ([cbf3244](https://github.com/mhaibaraai/movk-nuxt/commit/cbf324485c89a97bd860496c17727564daa04e27))
+
+### 🔧 Chores
+
+* **deps:** lock file maintenance ([9a578a8](https://github.com/mhaibaraai/movk-nuxt/commit/9a578a896b1a5bb73a11af6261d05cde8eb2bec2))
+* **deps:** update ai sdk ([5fe9ecc](https://github.com/mhaibaraai/movk-nuxt/commit/5fe9ecc682a3810ec71fb60922c0eaf94e4e1714))
+* **deps:** update all non-major dependencies ([ec45008](https://github.com/mhaibaraai/movk-nuxt/commit/ec45008aeeb1b257e8c0578344dbac49217346b2))
+* **deps:** update dependency @nuxtjs/i18n to ^10.8.0 ([9ef0eac](https://github.com/mhaibaraai/movk-nuxt/commit/9ef0eac5a061a76658b5c2cee1be903b42ef98dd))
+* **docs:** 更新 @movk/nuxt-docs 至 3.0.9 并补充高亮插件 ([2626895](https://github.com/mhaibaraai/movk-nuxt/commit/262689558505ca0087fd268f97cdb2eb5430054a))
+
 ## [2.0.0-beta.2](https://github.com/mhaibaraai/movk-nuxt/compare/v2.0.0-beta.1...v2.0.0-beta.2) (2026-12-03)
 
 ### 🐛 Bug Fixes
