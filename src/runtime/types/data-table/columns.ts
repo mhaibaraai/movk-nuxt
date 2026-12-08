@@ -134,7 +134,7 @@ export interface DataTableSelectionColumn<T = unknown> extends DataTableSpecialC
 
 /** @defaultValue size=60, align='center' */
 export interface DataTableIndexColumn<T = unknown> extends DataTableSpecialColumnBase<T> {
-  /** 索引列，显示行索引 */
+  /** 索引列，显示当前排序/过滤后的行序号 */
   type: 'index'
   /**
    * 表头文本

@@ -3,7 +3,8 @@ import { Fragment, h, ref } from 'vue'
 import { en } from '@nuxt/ui/locale'
 import { useMovkLocale } from '../../../src/runtime/composables/useMovkLocale'
 import type { VNode } from 'vue'
-import type { HeaderContext } from '@tanstack/vue-table'
+import type { CellContext, HeaderContext, SortingState } from '@tanstack/vue-table'
+import { getCoreRowModel, getSortedRowModel, useVueTable } from '@tanstack/vue-table'
 import { resolveColumns } from '../../../src/runtime/domains/data-table/columns/resolve-columns'
 import { clampSize, resolveColumnSize } from '../../../src/runtime/domains/data-table/columns/style'
 import type { DataTableColumn } from '../../../src/runtime/types/data-table'
@@ -246,5 +247,40 @@ describe('resolveColumns 表头插槽', () => {
     const vnode = cellFn(rawCellCtx)
     expect(vnode.props?.cellCtx).not.toBe(rawCellCtx)
     expect(vnode.props?.cellCtx).toEqual(rawCellCtx)
+  })
+})
+
+describe('resolveIndexColumn 序号列', () => {
+  it('排序后序号按当前显示顺序从 1 递增，而非保留原始 row.index', () => {
+    const data = ref<Row[]>([
+      { id: '1', name: 'Alpha' },
+      { id: '2', name: 'Beta' },
+      { id: '3', name: 'Charlie' }
+    ])
+    const sorting = ref<SortingState>([])
+    const { columnDefs } = resolve([
+      { type: 'index' },
+      { accessorKey: 'name', sortable: true }
+    ])
+    const indexDef = columnDefs.find(d => d.id === '__index')!
+    const cellFn = indexDef.cell as (ctx: CellContext<Row, unknown>) => number
+
+    const table = useVueTable({
+      get data() { return data.value },
+      columns: columnDefs,
+      state: {
+        get sorting() { return sorting.value }
+      },
+      getCoreRowModel: getCoreRowModel(),
+      getSortedRowModel: getSortedRowModel()
+    })
+
+    const getIndices = () => table.getRowModel().rows.map(row => cellFn({ row, table } as CellContext<Row, unknown>))
+
+    expect(getIndices()).toEqual([1, 2, 3])
+
+    sorting.value = [{ id: 'name', desc: true }]
+    expect(table.getRowModel().rows.map(r => r.original.name)).toEqual(['Charlie', 'Beta', 'Alpha'])
+    expect(getIndices()).toEqual([1, 2, 3])
   })
 })

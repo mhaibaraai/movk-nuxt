@@ -1,4 +1,4 @@
-import type { CellContext, ColumnDef, HeaderContext } from '@tanstack/vue-table'
+import type { CellContext, ColumnDef, HeaderContext, Row, Table } from '@tanstack/vue-table'
 import type {
   DataTableActionsColumn,
   DataTableCheckboxContext,
@@ -202,13 +202,29 @@ export function resolveSelectionColumn<T>(
   })
 }
 
+const displayIndexCache = new WeakMap<Row<unknown>[], Map<string, number>>()
+
+function getDisplayIndex<T>(row: Row<T>, table: Table<T>): number {
+  const siblings = row.getParentRow()?.subRows ?? table.getPrePaginationRowModel().rows
+  const key = siblings as Row<unknown>[]
+  let indexMap = displayIndexCache.get(key)
+  if (!indexMap) {
+    indexMap = new Map<string, number>()
+    for (let i = 0; i < siblings.length; i++) {
+      indexMap.set(siblings[i]!.id, i)
+    }
+    displayIndexCache.set(key, indexMap)
+  }
+  return indexMap.get(row.id) ?? row.index
+}
+
 export function resolveIndexColumn<T>(
   col: DataTableIndexColumn<T>,
   ctx: ResolveContext<T>
 ): ColumnDef<T, unknown> {
   return buildSpecialColumnDef(col, 'index', ctx, {
     header: col.header ?? SPECIAL_COLUMN_DEFAULTS.index.header!,
-    cell: (cellCtx: CellContext<T, unknown>) => cellCtx.row.index + 1
+    cell: (cellCtx: CellContext<T, unknown>) => getDisplayIndex(cellCtx.row, cellCtx.table) + 1
   })
 }
 
