@@ -79,3 +79,5 @@ playgrounds/repl/dist/
 # Test utils setup marker
 playgrounds/play/.nuxtrc
 .codex
+
+/docs/.agent-skills/

@@ -1,4 +1,5 @@
 import pkg from '../package.json'
+import prepareSkills, { skillsDir } from './prepare-skills.mjs'
 
 const chatModel = process.env.NUXT_PUBLIC_AI_CHAT_MODEL || 'cloudflare/@cf/qwen/qwen3.8-27b'
 const localD1DatabaseId = '00000000-0000-0000-0000-000000000000'
@@ -151,6 +152,14 @@ export default defineNuxtConfig({
         'zod'
       ]
     }
+  },
+
+  hooks: {
+    'modules:before': prepareSkills
+  },
+
+  agentDiscovery: {
+    skills: { dir: skillsDir }
   },
 
   aiChat: {
