@@ -1,5 +1,28 @@
 # 📋 Changelog
 
+## [2.0.0-beta.4](https://github.com/mhaibaraai/movk-nuxt/compare/v2.0.0-beta.3...v2.0.0-beta.4) (2026-12-15)
+
+### ✨ Features
+
+* **api:** 完善接口参数契约与错误诊断并精简实现 ([077d865](https://github.com/mhaibaraai/movk-nuxt/commit/077d8659c01594bc145acd462afd214f255f1db1))
+
+### 🐛 Bug Fixes
+
+* **docs:** 优化构建期技能拉取逻辑避免 403 限流 ([e9d3786](https://github.com/mhaibaraai/movk-nuxt/commit/e9d37866ac96be151ce27a764b5b51b5f5c28a87))
+
+### 📝 Documentation
+
+* **nuxt:** 统一技能来源并修正文档 ([07e891d](https://github.com/mhaibaraai/movk-nuxt/commit/07e891da60ab7e40c34aba4d6f9d4edbc7f95a2f))
+
+### 💄 Styles
+
+* **docs:** 同步技能拉取脚本换行格式 ([499e72a](https://github.com/mhaibaraai/movk-nuxt/commit/499e72aa31f9622765278e09c6d3a2425870886f))
+* **docs:** 统一 HeaderLogo 样式并移除 Logo 组件 ([924f244](https://github.com/mhaibaraai/movk-nuxt/commit/924f2444815799a4094ec04ad1a1c893e8d479a8))
+
+### 🔧 Chores
+
+* **deps:** lock file maintenance ([6b6d658](https://github.com/mhaibaraai/movk-nuxt/commit/6b6d658b7245922def74dd7560be6f19a64f9dda))
+
 ## [2.0.0-beta.3](https://github.com/mhaibaraai/movk-nuxt/compare/v2.0.0-beta.2...v2.0.0-beta.3) (2026-12-08)
 
 ### 🐛 Bug Fixes
