@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createSSRApp, h, nextTick, reactive } from 'vue'
+import { createSSRApp, nextTick, reactive } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { useRouter } from '#imports'
+import SearchFormHydration from './fixtures/SearchFormHydration.vue'
 import SearchForm from '../../src/runtime/components/SearchForm.vue'
 import { useAutoForm } from '../../src/runtime/composables/useAutoForm'
 
@@ -23,15 +24,7 @@ afterEach(() => {
 
 describe('SearchForm', () => {
   it('响应式列数在水合后采用浏览器断点', async () => {
-    const schema = afz.object({
-      q1: afz.string().optional(),
-      q2: afz.string().optional(),
-      q3: afz.string().optional(),
-      q4: afz.string().optional()
-    })
-    const createApp = () => createSSRApp({
-      render: () => h(SearchForm, { schema, cols: { sm: 1, xl: 4 } })
-    })
+    const createApp = () => createSSRApp(SearchFormHydration)
     const container = document.createElement('div')
     document.body.append(container)
     const matchMedia = window.matchMedia.bind(window)

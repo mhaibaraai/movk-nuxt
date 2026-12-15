@@ -42,6 +42,8 @@ export function resolveEndpointConfig(
 
   return {
     ...endpointConfig,
+    timeout: endpointConfig.timeout ?? publicConfig.timeout,
+    retry: endpointConfig.retry ?? publicConfig.retry,
     baseURL: endpointConfig.baseURL || '',
     headers: Object.keys(mergedHeaders).length > 0 ? mergedHeaders : undefined,
     auth: defu(endpointConfig.auth, publicConfig.auth) as ApiAuthConfig,

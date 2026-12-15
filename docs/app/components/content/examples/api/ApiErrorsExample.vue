@@ -15,7 +15,6 @@ const urlMap: Record<typeof props.mode, string> = {
 const { error, execute } = useApiFetch(() => urlMap[props.mode], {
   immediate: false,
   toast: false,
-  retry: 0,
   timeout: 500
 })
 
@@ -24,7 +23,10 @@ const info = computed(() => {
   if (!err) return null
   return {
     kind: err.data?.kind,
-    statusCode: err.statusCode,
+    httpStatus: err.data?.httpStatus,
+    businessCode: err.data?.businessCode,
+    requestId: err.data?.requestId,
+    status: err.status,
     message: err.message,
     code: err.data?.code ?? null,
     response: err.data?.response ?? null
@@ -38,7 +40,7 @@ const info = computed(() => {
       触发 {{ mode }}
     </UButton>
     <p class="text-xs text-muted">
-      所有失败统一为 <code>ApiError</code>（NuxtError），按 <code>error.data.kind</code> 区分场景。
+      按 <code>error.data?.kind</code> 查看接口错误分类。Nuxt 取消请求时可能仅返回超时消息。
     </p>
     <pre class="text-xs p-3 rounded bg-elevated overflow-auto">{{ info }}</pre>
   </div>

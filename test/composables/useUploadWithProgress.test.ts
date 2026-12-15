@@ -26,7 +26,6 @@ vi.mock('#imports', async () => ({
   ...await import('../helpers/nuxt-error'),
   useNuxtApp: () => ({
     runWithContext: (fn: () => unknown) => fn(),
-    runWithContext: (fn: () => unknown) => fn(),
     callHook
   }),
   useToast: () => ({ add: toastAdd }),
@@ -110,7 +109,7 @@ describe('useUploadWithProgress', () => {
     ;(await nextXhr()).respond({ message: '服务异常' }, 500)
     const result = await promise
 
-    expect(result.error).toMatchObject({ statusCode: 500, data: { kind: 'http', code: 500 } })
+    expect(result.error).toMatchObject({ status: 500, data: { kind: 'http', code: 500 } })
     expect(MockXHR.instances).toHaveLength(1)
   })
 

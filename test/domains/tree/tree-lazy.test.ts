@@ -68,20 +68,20 @@ describe('markLazyPlaceholders', () => {
 })
 
 describe('restoreLoadedChildren', () => {
-  const getKey = (node: { id: string }) => node.id
+  const getKey = (node: Node) => String(node.id)
 
   it('把已加载子节点回填到占位父节点，并递归处理', () => {
-    const items = markLazyPlaceholders([{ id: 'a' }, { id: 'b', isLeaf: true }], getKey)
+    const items = markLazyPlaceholders<Node>([{ id: 'a' }, { id: 'b', isLeaf: true }], getKey)
     const loaded = new Map([['a', [{ id: 'a1' }]]])
 
-    const result = restoreLoadedChildren(items, loaded, getKey)
+    const result = restoreLoadedChildren<Node>(items, loaded, getKey)
 
     expect(result[0]?.children).toEqual([{ id: 'a1' }])
     expect(result[1]).toBe(items[1])
   })
 
   it('占位节点记录父 key', () => {
-    const [node] = markLazyPlaceholders([{ id: 'a' }], getKey)
+    const [node] = markLazyPlaceholders<Node>([{ id: 'a' }], getKey)
     expect(placeholderParentKey(node!.children![0]!)).toBe('a')
     expect(placeholderParentKey({ id: 'x' })).toBeUndefined()
   })

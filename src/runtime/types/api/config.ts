@@ -134,11 +134,15 @@ export interface ApiToastConfig {
   error?: ApiToastTypeConfig
 }
 
-/**
- * API 端点公共配置
- * @description 定义单个 API 端点的配置（可在客户端访问的配置）
- */
-export interface ApiEndpointPublicConfig {
+export interface ApiTransportConfig {
+  /** 普通请求超时，单位毫秒，默认 15000 */
+  timeout?: number
+  /** 自动重试次数，默认关闭 */
+  retry?: number | false
+}
+
+/** 端点公共配置，可在客户端访问 */
+export interface ApiEndpointPublicConfig extends ApiTransportConfig {
   /**
    * 端点的基础 URL
    */

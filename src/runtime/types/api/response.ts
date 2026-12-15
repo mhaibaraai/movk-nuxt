@@ -3,6 +3,10 @@ import type { ApiToast } from './config'
 
 declare module 'ofetch' {
   interface FetchOptions {
+    contract?: {
+      query?: { parse: (input: unknown) => Record<string, unknown>, shape?: Record<string, unknown> }
+      body?: { parse: (input: unknown) => BodyInit | Record<string, unknown> | null, shape?: Record<string, unknown> }
+    }
     toast?: ApiRequestOptions['toast']
     businessCheck?: ApiRequestOptions['businessCheck']
     unwrap?: ApiRequestOptions['unwrap']
@@ -72,6 +76,10 @@ export interface ApiErrorData {
   endpoint: string
   /** 业务码（business）或 HTTP 状态码（http） */
   code?: number | string
+  /** 实际 HTTP 状态，未收到响应时留空 */
+  httpStatus?: number
+  businessCode?: number | string
+  requestId?: string
   /** 原始响应体 */
   response?: unknown
 }

@@ -40,7 +40,6 @@ const basePublic: MovkApiPublicConfig = {
 
 const nuxtApp = {
   runWithContext: (fn: () => unknown) => fn(),
-  runWithContext: (fn: () => unknown) => fn(),
   callHook
 } as unknown as Parameters<typeof createOnResponse>[0]['nuxtApp']
 
@@ -118,7 +117,7 @@ describe('interceptors/response', () => {
 
     expect(error).toMatchObject({
       message: '业务异常',
-      statusCode: 500,
+      status: 500,
       data: { kind: 'business', endpoint: 'default', code: 40001, response: { code: 40001, message: '业务异常' } }
     })
     expect(getErrorContext(error)).toBe(ctx)

@@ -1,15 +1,23 @@
 import type { $Fetch } from 'nitropack/types'
-import type { CreateFetchOptions, FetchHook, FetchOptions } from 'ofetch'
+import type { CreateFetchOptions, FetchContext, FetchHook, FetchOptions } from 'ofetch'
 import type { ApiClientDeps } from './report'
+import { createContractHook } from './contract'
 import { createOnRequest } from './interceptors/request'
 import { createOnResponse } from './interceptors/response'
-import { getErrorContext, toApiError } from './errors'
+import { getErrorContext, isApiError, toApiError } from './errors'
 import { reportFailure } from './report'
 
 type FetchImpl = typeof globalThis.fetch
 
 /** nitro 的 $Fetch 类型只声明了单参 create，运行时（ofetch）支持第二个参数覆盖底层 fetch */
 type CreateWithGlobals = (defaults: FetchOptions, globalOptions?: CreateFetchOptions) => $Fetch
+
+// ofetch 仅在请求没有 signal 时自行计时。先让 Nuxt 和调用方应用请求级策略。
+function applyTimeout({ options }: FetchContext) {
+  if (options.signal && options.timeout) {
+    options.signal = AbortSignal.any([options.signal, AbortSignal.timeout(options.timeout)])
+  }
+}
 
 function toArray<T>(value: T | T[] | undefined): T[] {
   if (value === undefined) return []
@@ -32,11 +40,17 @@ export function createApiClient(deps: ApiClientDeps, fetchImpl?: FetchImpl): $Fe
   const onRequest = createOnRequest(deps)
   const onResponse = createOnResponse(deps)
 
-  const withHooks = (options: FetchOptions = {}): FetchOptions => ({
-    ...options,
-    onRequest: [onRequest, ...toArray(options.onRequest)] as FetchHook[],
-    onResponse: [onResponse, ...toArray(options.onResponse)] as FetchHook[]
-  })
+  function withHooks(options: FetchOptions = {}): FetchOptions {
+    const method = options.method?.toUpperCase() ?? 'GET'
+    const timeout = options.timeout ?? (options.responseType === 'stream' || fetchImpl ? undefined : config.timeout)
+    return {
+      ...options,
+      timeout,
+      retry: options.retry ?? (method === 'GET' || method === 'HEAD' ? config.retry : false),
+      onRequest: [onRequest, ...toArray(options.onRequest), createContractHook(options.contract, !!deps.publicConfig.debug), applyTimeout] as FetchHook[],
+      onResponse: [onResponse, ...toArray(options.onResponse)] as FetchHook[]
+    }
+  }
 
   const settle = async (error: unknown): Promise<unknown> => {
     const apiError = toApiError(error, endpoint, config.response)
@@ -46,11 +60,26 @@ export function createApiClient(deps: ApiClientDeps, fetchImpl?: FetchImpl): $Fe
   }
 
   const raw = async (request: Parameters<$Fetch['raw']>[0], options?: FetchOptions) => {
+    const start = performance.now()
+    let httpStatus: number | undefined
+    let kind: string | undefined
     try {
-      return await base.raw(request, withHooks(options) as Parameters<$Fetch['raw']>[1])
+      const response = await base.raw(request, withHooks(options) as Parameters<$Fetch['raw']>[1])
+      httpStatus = response.status
+      return response
     }
     catch (error) {
-      throw await settle(error)
+      const failure = await settle(error)
+      if (isApiError(failure)) {
+        httpStatus = failure.data?.httpStatus
+        kind = failure.data?.kind
+      }
+      throw failure
+    }
+    finally {
+      if (deps.publicConfig.debug) {
+        console.info('[@movk/nuxt] Response:', { endpoint, httpStatus, kind, durationMs: Math.round(performance.now() - start) })
+      }
     }
   }
 

@@ -1,5 +1,4 @@
 import type { ChatTransport, HttpChatTransportInitOptions, UIMessage, UIMessageChunk } from 'ai'
-import type { FetchOptions } from 'ofetch'
 import type { ApiInstance, EventStreamOptions, MovkApiEndpointName } from '../../types/api'
 import type { UIChunkSelector } from './types'
 import { HttpChatTransport } from 'ai'
@@ -46,11 +45,16 @@ class MovkChatTransport<Raw, UI_MESSAGE extends UIMessage> extends HttpChatTrans
  *  某些网关的错误响应是 HTTP 200 + `{ code: 500 }`，只看 `response.ok` 会放行后拿 JSON 当流读。
  */
 function createApiFetch(api: ApiInstance): HttpChatTransportInitOptions<UIMessage>['fetch'] {
-  return async (input, init) => await api.raw(String(input), {
-    ...init,
-    responseType: 'stream',
-    headers: withStreamAccept(init?.headers)
-  } as FetchOptions) as unknown as Response
+  return (input, init) => {
+    const method = init?.method?.toUpperCase() ?? 'GET'
+    if (method !== 'GET' && method !== 'POST') throw new TypeError('Chat transport requires GET or POST')
+    return api.raw(String(input), {
+      ...init,
+      method,
+      responseType: 'stream',
+      headers: withStreamAccept(init?.headers)
+    })
+  }
 }
 
 /**

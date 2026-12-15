@@ -19,7 +19,7 @@
     "@movk/nuxt": "workspace:*",
     "@movk/nuxt-docs": "^3.0.9",
     "@nuxt/content": "^3.17.0",
-    "@nuxt/ui": "^4.13.1",
+    "@nuxt/ui": "^4.13.2",
     "@nuxtjs/i18n": "^10.8.0",
     "@shikijs/engine-javascript": "^4.6.0",
     "@shikijs/langs": "^4.6.0",

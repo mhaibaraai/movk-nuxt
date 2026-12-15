@@ -2,7 +2,7 @@
 import type { ComponentConfig, FormState, InferInput } from '@nuxt/ui'
 import type { z } from 'zod'
 import { UForm } from '#components'
-import { computed, ref, useAttrs, useTemplateRef } from 'vue'
+import { computed, ref, toRef, useAttrs, useTemplateRef } from 'vue'
 import { classifyFields } from '../domains/auto-form/fields'
 import { useAutoFormCore } from '../domains/auto-form/useAutoFormCore'
 import AutoFormRendererChildren from '../domains/auto-form/components/Children.vue'
@@ -33,12 +33,13 @@ const attrs = useAttrs()
 const { t } = useMovkLocale()
 const appConfig = useAppConfig() as { movk?: { autoForm?: unknown } }
 
-if (import.meta.dev && props.state !== undefined) {
+const legacyState = toRef(props, 'state')
+if (import.meta.dev && legacyState.value !== undefined) {
   console.warn('[AutoForm] The `state` prop is deprecated, use `v-model` instead.')
 }
 
 const localState = ref<Record<string, any>>({})
-const stateModel = computed(() => (modelValue.value ?? props.state ?? localState.value) as Record<string, any>)
+const stateModel = computed(() => (modelValue.value ?? legacyState.value ?? localState.value) as Record<string, any>)
 
 const formRef = useTemplateRef('formRef')
 

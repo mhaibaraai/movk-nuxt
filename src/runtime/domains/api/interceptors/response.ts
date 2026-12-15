@@ -32,7 +32,7 @@ async function readJson(response: FetchResponse<unknown>): Promise<unknown> {
  * **契约**：拦截器输出 = 业务数据。`movk:api:response` hook 收到的 `context.response._data` 已按策略处理。
  */
 export function createOnResponse(deps: ApiClientDeps) {
-  const { endpoint, config, publicConfig, nuxtApp } = deps
+  const { endpoint, config, nuxtApp } = deps
 
   return async function onResponse(context: FetchContext): Promise<void> {
     const { response } = context
@@ -46,18 +46,11 @@ export function createOnResponse(deps: ApiClientDeps) {
     if (response.status >= 400) return
 
     if (isReadableStream(response._data)) {
-      if (publicConfig.debug) {
-        console.info('[@movk/nuxt] Response: <stream>')
-      }
       await nuxtApp.callHook('movk:api:response', context)
       return
     }
 
     const raw = response._data
-    if (publicConfig.debug) {
-      console.info('[@movk/nuxt] Response:', raw)
-    }
-
     const result = interpretResponse(raw, resolvePolicy(config.response, context.options), config.response)
 
     if (!result.ok) {
@@ -65,6 +58,9 @@ export function createOnResponse(deps: ApiClientDeps) {
         kind: 'business',
         endpoint,
         code: result.code,
+        businessCode: result.code,
+        httpStatus: response.status,
+        requestId: response.headers?.get('x-request-id') ?? undefined,
         message: result.message,
         response: raw
       }), context)

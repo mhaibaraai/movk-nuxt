@@ -57,7 +57,7 @@ export function getAutoFormMetadata(schema: z.ZodType): Record<string, any> {
     if (current?._zod?.parent)
       queue.push(current._zod.parent)
 
-    const def = current?.def || current?._def
+    const def = current.def
     if (def?.innerType)
       queue.push(def.innerType)
     if (def?.in)

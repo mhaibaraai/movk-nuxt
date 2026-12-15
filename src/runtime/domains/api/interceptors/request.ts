@@ -22,12 +22,12 @@ function toHeaderRecord(headers: unknown): Record<string, string> {
 }
 
 /**
- * 构造 onRequest 拦截器：注入认证头、debug 日志、派发 movk:api:request hook
+ * 构造 onRequest 拦截器：注入认证头、派发 movk:api:request hook
  *
  * @description Headers 重建前会过滤 undefined 值，规避 ofetch 某些版本 `Record<string, string | undefined>` 导致的 TypeError
  */
 export function createOnRequest(deps: ApiClientDeps) {
-  const { config: resolvedConfig, publicConfig, nuxtApp } = deps
+  const { config: resolvedConfig, nuxtApp } = deps
   const { auth: authConfig } = resolvedConfig
 
   return async function onRequest(context: FetchContext): Promise<void> {
@@ -39,19 +39,6 @@ export function createOnRequest(deps: ApiClientDeps) {
         headers.set(key, value)
       }
       context.options.headers = headers
-    }
-
-    if (publicConfig.debug) {
-      const h = context.options.headers
-      const headersLog = h instanceof Headers
-        ? Object.fromEntries(h.entries())
-        : h
-      console.info('[@movk/nuxt] Request:', {
-        method: context.options.method || 'GET',
-        url: `${resolvedConfig.baseURL}${context.request}`,
-        headers: headersLog,
-        body: context.options.body ? '(body present)' : undefined
-      })
     }
 
     await nuxtApp.callHook('movk:api:request', context)

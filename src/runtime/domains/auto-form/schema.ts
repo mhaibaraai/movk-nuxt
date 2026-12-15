@@ -10,7 +10,7 @@ import { AUTOFORM_LIMITS, AUTOFORM_META } from './constants'
 
 /** 获取 schema 的内层类型（optional/default/pipe 等包装的内部 schema） */
 function getUnwrappedSchema(schema: any): z.ZodType | undefined {
-  const def = schema?.def || schema?._def
+  const def = schema?.def
   return def?.innerType || def?.in || def?.schema || undefined
 }
 
@@ -24,7 +24,7 @@ function extractDecorators(schema: z.ZodType): {
   let coreSchema: z.ZodType = schema
 
   while (cur) {
-    const def = cur?.def || cur?._def
+    const def = cur.def
     if (!def?.type)
       break
     switch (def.type) {
@@ -52,10 +52,6 @@ function extractDecorators(schema: z.ZodType): {
     coreSchema = next
   }
 
-  /**
-   * @deprecated z.describe() 已废弃，建议使用 z.meta({ description: '...' }) 代替
-   * @see https://zod.dev/metadata?id=describe
-   */
   if (coreSchema.description) {
     decorators.description = coreSchema.description
   }
@@ -113,9 +109,9 @@ function extractEnumValues(schema: z.ZodType): Array<string | number> | undefine
     return Object.values((schema as any).enum)
   }
 
-  const def = (schema as any)._def
-  if (def?.values) {
-    return Array.isArray(def.values) ? def.values : Array.from(def.values)
+  const def = schema.def
+  if ('values' in def && Array.isArray(def.values)) {
+    return def.values
   }
 
   return undefined

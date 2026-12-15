@@ -4,7 +4,7 @@ const protectedRes = useApiFetch('/demo/protected', { immediate: false })
 const display = computed(() => {
   if (protectedRes.error.value) {
     return {
-      statusCode: protectedRes.error.value.statusCode,
+      status: protectedRes.error.value.status,
       message: protectedRes.error.value.message
     }
   }

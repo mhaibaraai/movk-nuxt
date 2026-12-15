@@ -43,7 +43,7 @@ describe('domains/api/toast.showToast', () => {
   it('未配置 duration 时 payload 不含 duration 键（让 Nuxt UI 全局 toaster 接管）', () => {
     showToast('success', '操作完成', undefined, baseGlobal)
     expect(toastAdd).toHaveBeenCalledTimes(1)
-    const payload = toastAdd.mock.calls[0][0] as Record<string, unknown>
+    const payload = toastAdd.mock.calls[0]?.[0] as Record<string, unknown>
     expect('duration' in payload).toBe(false)
     expect(payload.title).toBe('操作完成')
     expect(payload.color).toBe('success')
@@ -57,7 +57,7 @@ describe('domains/api/toast.showToast', () => {
       { error: { duration: 9000 } },
       { ...baseGlobal, error: { ...baseGlobal.error, duration: 5000 } }
     )
-    const payload = toastAdd.mock.calls[0][0] as Record<string, unknown>
+    const payload = toastAdd.mock.calls[0]?.[0] as Record<string, unknown>
     expect(payload.duration).toBe(9000)
   })
 
@@ -106,7 +106,7 @@ describe('domains/api/toast.showToast', () => {
 
   it('请求级 show 不进入 payload', () => {
     showToast('success', 'x', { success: { show: true, color: 'info' } }, baseGlobal)
-    const payload = toastAdd.mock.calls[0][0] as Record<string, unknown>
+    const payload = toastAdd.mock.calls[0]?.[0] as Record<string, unknown>
     expect('show' in payload).toBe(false)
     expect(payload.color).toBe('info')
   })
@@ -114,20 +114,20 @@ describe('domains/api/toast.showToast', () => {
   it('ApiResponse 来源时按 responseConfig 抽取 message', () => {
     const response = { code: 0, message: '来自响应' }
     showToast('success', response, undefined, baseGlobal, { messageKey: 'message' })
-    const payload = toastAdd.mock.calls[0][0] as Record<string, unknown>
+    const payload = toastAdd.mock.calls[0]?.[0] as Record<string, unknown>
     expect(payload.title).toBe('来自响应')
   })
 
   it('requestOptions.successMessage 覆盖响应抽取', () => {
     const response = { code: 0, message: '响应' }
     showToast('success', response, { successMessage: '自定义' }, baseGlobal, { messageKey: 'message' })
-    const payload = toastAdd.mock.calls[0][0] as Record<string, unknown>
+    const payload = toastAdd.mock.calls[0]?.[0] as Record<string, unknown>
     expect(payload.title).toBe('自定义')
   })
 
   it('payload 内不出现 show 字段（仅作为 ApiToastConfig 的开关）', () => {
     showToast('success', '操作完成', undefined, baseGlobal)
-    const payload = toastAdd.mock.calls[0][0] as Record<string, unknown>
+    const payload = toastAdd.mock.calls[0]?.[0] as Record<string, unknown>
     expect('show' in payload).toBe(false)
   })
 
@@ -179,7 +179,7 @@ describe('domains/api/toast.showToast', () => {
 
     it('methods 不进入 payload', () => {
       showToast('success', 'x', undefined, mutationOnly, undefined, 'POST')
-      const payload = toastAdd.mock.calls[0][0] as Record<string, unknown>
+      const payload = toastAdd.mock.calls[0]?.[0] as Record<string, unknown>
       expect('methods' in payload).toBe(false)
     })
   })
@@ -190,7 +190,7 @@ describe('domains/api/toast.showToast', () => {
     it('全局 typeConfig.show=false 时 successMessage 单次开启并作为文案', () => {
       showToast('success', '响应文案', { successMessage: '文件下载成功' }, successOff)
       expect(toastAdd).toHaveBeenCalledTimes(1)
-      const payload = toastAdd.mock.calls[0][0] as Record<string, unknown>
+      const payload = toastAdd.mock.calls[0]?.[0] as Record<string, unknown>
       expect(payload.title).toBe('文件下载成功')
     })
 

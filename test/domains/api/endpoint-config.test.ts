@@ -72,3 +72,16 @@ describe('domains/api/endpoint-config', () => {
     warn.mockRestore()
   })
 })
+
+it('请求策略允许端点覆盖全局配置', () => {
+  const config = {
+    timeout: 3000,
+    retry: 1,
+    endpoints: {
+      default: { baseURL: '/api' },
+      slow: { baseURL: '/slow', timeout: 60000, retry: false as const }
+    }
+  }
+  expect(resolveEndpointConfig(config)).toMatchObject({ timeout: 3000, retry: 1 })
+  expect(resolveEndpointConfig(config, 'slow')).toMatchObject({ timeout: 60000, retry: false })
+})

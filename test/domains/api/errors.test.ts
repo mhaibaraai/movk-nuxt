@@ -15,17 +15,17 @@ function fetchError(options: { status?: number, data?: unknown, cause?: { name: 
 
 describe('domains/api/errors', () => {
   describe('createApiError', () => {
-    it('HTTP 语义范围内的业务码作为 statusCode，原值保留在 data.code', () => {
+    it('HTTP 语义范围内的业务码作为 status，原值保留在 data.code', () => {
       const err = createApiError({ kind: 'business', endpoint: 'default', code: 401, message: 'no' })
-      expect(err.statusCode).toBe(401)
+      expect(err.status).toBe(401)
       expect(err.data).toEqual({ kind: 'business', endpoint: 'default', code: 401, response: undefined })
       expect(err.message).toBe('no')
     })
 
-    it('超出 HTTP 范围或无法解析的业务码 statusCode 回退 500', () => {
-      expect(createApiError({ kind: 'business', endpoint: 'e', code: 40001 }).statusCode).toBe(500)
-      expect(createApiError({ kind: 'business', endpoint: 'e', code: 'A0001' }).statusCode).toBe(500)
-      expect(createApiError({ kind: 'business', endpoint: 'e', code: '404' }).statusCode).toBe(404)
+    it('超出 HTTP 范围或无法解析的业务码 status 回退 500', () => {
+      expect(createApiError({ kind: 'business', endpoint: 'e', code: 40001 }).status).toBe(500)
+      expect(createApiError({ kind: 'business', endpoint: 'e', code: 'A0001' }).status).toBe(500)
+      expect(createApiError({ kind: 'business', endpoint: 'e', code: '404' }).status).toBe(404)
     })
 
     it('message 缺省时按分类取默认文案', () => {
@@ -48,7 +48,7 @@ describe('domains/api/errors', () => {
     it('带响应的 FetchError 归为 http，message 取自响应体', () => {
       const err = toApiError(fetchError({ status: 422, data: { message: '参数错误' } }), 'v2')
       expect(err?.data).toMatchObject({ kind: 'http', endpoint: 'v2', code: 422, response: { message: '参数错误' } })
-      expect(err?.statusCode).toBe(422)
+      expect(err?.status).toBe(422)
       expect(err?.message).toBe('参数错误')
     })
 

@@ -12,10 +12,12 @@ export function getDefaultApiConfig(apiConfig: ModuleOptions['api']) {
       if (headers) privateEndpoints[key] = { headers }
     }
   }
-  const endpoints = { default: { baseURL: '/api' }, ...publicEndpoints }
+  const endpoints: Record<string, ApiEndpointPublicConfig> = { default: { baseURL: '/api' }, ...publicEndpoints }
 
   const publicConfig = {
     defaultEndpoint: apiConfig?.defaultEndpoint ?? 'default',
+    timeout: apiConfig?.timeout ?? 15_000,
+    retry: apiConfig?.retry ?? false,
     debug: apiConfig?.debug ?? false,
     endpoints,
     response: defu(
