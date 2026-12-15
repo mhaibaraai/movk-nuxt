@@ -18,7 +18,7 @@ describe('utils/defaults', () => {
   })
 
   it('publicHeaders 保留在公共配置中', () => {
-    expect(publicConfig.endpoints.external.publicHeaders).toEqual({ 'X-Api-Version': '2' })
+    expect(publicConfig.endpoints.external?.publicHeaders).toEqual({ 'X-Api-Version': '2' })
     expect(privateConfig.endpoints?.external).not.toHaveProperty('publicHeaders')
   })
 
@@ -26,6 +26,7 @@ describe('utils/defaults', () => {
     const { publicConfig: fallback } = getDefaultApiConfig({})
 
     expect(fallback.endpoints.default).toEqual({ baseURL: '/api' })
+    expect(fallback).toMatchObject({ timeout: 15000, retry: false, debug: false })
     expect(fallback.auth.tokenSource).toBe('session')
   })
 })

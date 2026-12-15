@@ -202,7 +202,7 @@ importers:
         specifier: ^4.7.1
         version: 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.161.0)(rolldown@1.4.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.71.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))
       '@nuxt/ui':
-        specifier: ^4.13.1
+        specifier: ^4.13.2
         version: 4.13.2(340720a158d3aa1cf4d2b97e7e06c511)
       '@tanstack/vue-table':
         specifier: ^8.21.3
@@ -359,7 +359,7 @@ importers:
         specifier: ^3.17.0
         version: 3.17.0(@nuxt/schema@4.7.1)(@oxc-project/types@0.161.0)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(magic-string@1.4.5)(magicast@0.5.5)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.4.0)(rollup@4.71.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
       '@nuxt/ui':
-        specifier: ^4.13.1
+        specifier: ^4.13.2
         version: 4.13.2(2c2d14b0313d7e082bd30ed68e21c7e4)
       '@nuxtjs/i18n':
         specifier: ^10.8.0
@@ -430,7 +430,7 @@ importers:
         specifier: workspace:*
         version: link:../..
       '@nuxt/ui':
-        specifier: ^4.13.1
+        specifier: ^4.13.2
         version: 4.13.2(28ee0329d984258d127d237050dba244)
       tailwindcss:
         specifier: ^4.3.5

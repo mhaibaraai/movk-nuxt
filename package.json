@@ -59,6 +59,10 @@
     "./vue-plugin": {
       "types": "./vue-plugin.d.ts"
     },
+    "./api-contract": {
+      "types": "./dist/runtime/domains/api/compare-fields.d.ts",
+      "import": "./dist/runtime/domains/api/compare-fields.js"
+    },
     "./ai": {
       "types": "./dist/runtime/domains/ai/index.d.ts",
       "import": "./dist/runtime/domains/ai/index.js"
@@ -134,7 +138,7 @@
     "release": "release-it",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "vue-tsc --noEmit && nuxt typecheck playgrounds/play && nuxt typecheck docs && cd playgrounds/vue && vue-tsc --noEmit",
+    "typecheck": "vue-tsc --noEmit -p .nuxt/tsconfig.app.json && nuxt typecheck playgrounds/play && nuxt typecheck docs && cd playgrounds/vue && vue-tsc --noEmit",
     "clean": "movk-clean",
     "test": "vitest",
     "test:pack": "node scripts/test-pack.mjs",
@@ -145,7 +149,7 @@
     "@movk/core": "^1.5.0",
     "@nuxt/image": "^2.2.1",
     "@nuxt/kit": "^4.7.1",
-    "@nuxt/ui": "^4.13.1",
+    "@nuxt/ui": "^4.13.2",
     "@tanstack/vue-table": "^8.21.3",
     "@vueuse/core": "^15.1.0",
     "@vueuse/nuxt": "^15.1.0",

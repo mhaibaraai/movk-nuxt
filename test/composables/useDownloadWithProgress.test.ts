@@ -22,7 +22,6 @@ const basePublic: MovkApiPublicConfig = {
 
 const nuxtApp: Record<string, unknown> = {
   runWithContext: (fn: () => unknown) => fn(),
-  runWithContext: (fn: () => unknown) => fn(),
   callHook
 }
 
@@ -165,7 +164,7 @@ describe('useDownloadWithProgress', () => {
 
     const result = await download('/export')
 
-    expect(result.error).toMatchObject({ statusCode: 503, message: '维护中', data: { kind: 'http' } })
+    expect(result.error).toMatchObject({ status: 503, message: '维护中', data: { kind: 'http' } })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 

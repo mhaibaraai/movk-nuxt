@@ -343,8 +343,8 @@ describe('useDateFormatter', () => {
     it('convertFromFormat: 反解数组', () => {
       const result = formatter.convertFromFormat(['2025-11-29', '2025-12-01'], 'iso') as DateValue[]
       expect(result).toHaveLength(2)
-      expect(result[0].day).toBe(29)
-      expect(result[1].day).toBe(1)
+      expect(result[0]?.day).toBe(29)
+      expect(result[1]?.day).toBe(1)
     })
 
     it('convertFromFormat: date-value 形态直接透传', () => {

@@ -9,7 +9,7 @@ import { resolveThemeIcons } from '../../domains/theme/theme-icons'
 export default defineNuxtPlugin(() => {
   const appConfig = useAppConfig()
   const site = useSiteConfig()
-  const name = kebabCase(site.name)
+  const name = kebabCase(site.name ?? 'movk')
 
   const primary = localStorage.getItem(`${name}-ui-primary`)
   if (primary) appConfig.ui.colors.primary = primary

@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@movk/nuxt": "workspace:*",
-    "@nuxt/ui": "^4.13.1",
+    "@nuxt/ui": "^4.13.2",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1",

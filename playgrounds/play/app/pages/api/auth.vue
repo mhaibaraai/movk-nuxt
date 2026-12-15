@@ -76,7 +76,7 @@ async function logout() {
         title="调用受保护接口"
         description="useApiFetch 携带 Authorization 头访问 /demo/protected；未登录时返回 401"
         :state="protectedRes.error.value
-          ? { statusCode: protectedRes.error.value.statusCode, message: protectedRes.error.value.message }
+          ? { status: protectedRes.error.value.status, message: protectedRes.error.value.message }
           : protectedRes.data.value"
       >
         <UButton

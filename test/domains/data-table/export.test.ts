@@ -53,7 +53,7 @@ describe('buildCsv', () => {
     expect(buildCsv(create({}, { pageIndex: 1, pageSize: 2 }), { columns: ['id'], rows: 'page' })).toBe('ID\r\n3')
   })
 
-  it.each([
+  it.each<{ expanded: Record<string, boolean>, expected: string }>([
     { expanded: {}, expected: 'ID\r\n1\r\n2' },
     { expanded: { 0: true }, expected: 'ID\r\n1\r\n11' }
   ])('分页树按可见行顺序导出且不重复（$expanded）', ({ expanded, expected }) => {

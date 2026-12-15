@@ -75,12 +75,8 @@ export async function reportSuccess(context: FetchContext, message: unknown, dep
 export async function reportFailure(context: FetchContext | undefined, error: ApiError, deps: ApiClientDeps): Promise<void> {
   if (error.data?.kind === 'aborted') return
 
-  const { config, publicConfig, nuxtApp } = deps
+  const { config, nuxtApp } = deps
   const fetchContext = context ?? { request: '', options: {} } as FetchContext
-
-  if (publicConfig.debug) {
-    console.error('[@movk/nuxt] Error:', error.data?.kind, error.statusCode, error.data?.response)
-  }
 
   const handled = isUnauthorized(error) && await dispatchUnauthorized(fetchContext, deps)
   if (handled) return

@@ -2,7 +2,7 @@ import type { FetchContext, FetchError } from 'ofetch'
 import type { ApiError, ApiErrorData, ApiErrorKind, ApiResponseConfig } from '../../types/api'
 import { isPlainObject } from '@movk/core'
 import { createError, isNuxtError } from '#imports'
-import { extractMessage } from './response'
+import { extractCode, extractMessage } from './response'
 
 const DEFAULT_MESSAGES: Record<ApiErrorKind, string> = {
   business: '请求失败',
@@ -12,26 +12,22 @@ const DEFAULT_MESSAGES: Record<ApiErrorKind, string> = {
   aborted: '请求已中止'
 }
 
-export interface ApiErrorInput {
-  kind: ApiErrorKind
-  endpoint: string
+export interface ApiErrorInput extends ApiErrorData {
   message?: string
-  code?: number | string
-  response?: unknown
 }
 
-/** 能映射为 HTTP 语义的码直接作为 statusCode，其余（如 40001、'A0001'）回退 500，原值保留在 data.code */
+/** 能映射为 HTTP 语义的码直接作为 status，其余（如 40001、'A0001'）回退 500，原值保留在 data.code */
 function toStatusCode(code: number | string | undefined): number | undefined {
   const numeric = Number(code)
   return Number.isInteger(numeric) && numeric >= 100 && numeric <= 599 ? numeric : undefined
 }
 
 export function createApiError(input: ApiErrorInput): ApiError {
-  const { kind, endpoint, message, code, response } = input
-  const data: ApiErrorData = { kind, endpoint, code, response }
+  const { message, ...data } = input
+  const { code, kind } = data
 
   return createError<ApiErrorData>({
-    statusCode: toStatusCode(code) ?? 500,
+    status: toStatusCode(code) ?? 500,
     message: message || DEFAULT_MESSAGES[kind],
     data
   })
@@ -77,6 +73,9 @@ export function toApiError(
     kind: 'http',
     endpoint,
     code: response.status,
+    httpStatus: response.status,
+    requestId: response.headers?.get('x-request-id') ?? undefined,
+    businessCode: extractCode(error.data, responseConfig),
     response: error.data,
     message: extractMessage(error.data, responseConfig) || `请求失败 (${response.status})`
   })

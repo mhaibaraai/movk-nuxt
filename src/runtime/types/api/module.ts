@@ -1,17 +1,17 @@
-import type { ApiAuthConfig, ApiEndpointPublicConfig, ApiResponseConfig, ApiToastConfig } from './config'
+import type { ApiAuthConfig, ApiEndpointPublicConfig, ApiResponseConfig, ApiToastConfig, ApiTransportConfig } from './config'
 
 /**
  * Movk API 模块公共配置
  * @description 定义模块的全局配置（可在客户端访问）
  */
-export interface MovkApiPublicConfig {
+export interface MovkApiPublicConfig extends ApiTransportConfig {
   /**
    * 默认使用的端点名称
    * @defaultValue 'default'
    */
   defaultEndpoint?: string
   /**
-   * 是否启用调试模式（在控制台输出请求和响应日志）
+   * 是否启用调试模式（仅记录字段名、状态与耗时）
    * @defaultValue false
    */
   debug?: boolean
@@ -47,7 +47,7 @@ export interface EndpointPrivateConfig {
  * Movk API 模块完整配置
  * @description 定义模块的完整配置（公共+私有），用于模块初始化时的配置验证
  */
-export interface MovkApiFullConfig {
+export interface MovkApiFullConfig extends ApiTransportConfig {
   /**
    * 是否启用 API 模块
    * @defaultValue true

@@ -38,6 +38,7 @@ export type ApiInstance = $Fetch & {
  */
 export type UseApiFetchOptions<T = unknown, DataT = T>
   = Omit<NuxtUseFetchOptions<T, DataT>, '$fetch' | 'method' | keyof ApiRequestOptions> & ApiRequestOptions & {
+    contract?: import('ofetch').FetchOptions['contract']
     /** 请求方法；请求经端点 baseURL 发往外部服务，不按本地 Nitro 路由收窄 */
     method?: MaybeRefOrGetter<AvailableRouterMethod<string> | Uppercase<AvailableRouterMethod<string>>>
     /** 使用的端点名称（默认使用 defaultEndpoint） */

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FetchContext } from 'ofetch'
 import { createFetch } from 'ofetch'
+import { z } from 'zod'
 import type { ResolvedEndpointConfig } from '../../../src/runtime/types/api/module'
 import type { ApiError, MovkApiPublicConfig } from '../../../src/runtime/types/api'
 
@@ -40,7 +41,6 @@ const publicConfig: MovkApiPublicConfig = {
 
 const nuxtApp = {
   runWithContext: (fn: () => unknown) => fn(),
-  runWithContext: (fn: () => unknown) => fn(),
   callHook
 } as unknown as Parameters<typeof createApiClient>[0]['nuxtApp']
 
@@ -70,6 +70,81 @@ describe('domains/api/client', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
+  })
+
+  it('保留真实 HTTP 状态、业务码与请求编号', async () => {
+    const response = json(200, { code: 40001, message: '缺少参数' })
+    response.headers.set('x-request-id', 'trace-1')
+    fetchMock.mockResolvedValueOnce(response)
+    await expect(createClient()('/users')).rejects.toMatchObject({
+      data: { httpStatus: 200, code: 40001, requestId: 'trace-1', response: { message: '缺少参数' } }
+    })
+    fetchMock.mockResolvedValueOnce(json(422, { code: 'INVALID' }))
+    await expect(createClient()('/users')).rejects.toMatchObject({
+      data: { httpStatus: 422, code: 422, businessCode: 'INVALID' }
+    })
+  })
+
+  it('校验最终参数，日志只显示字段名和省略项', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const client = createApiClient({ endpoint: 'default', config, publicConfig: { debug: true }, nuxtApp })
+    const parse = vi.fn(z.object({ page: z.number() }).parse)
+    fetchMock.mockResolvedValueOnce(json(200, { code: 0, data: 'private-value' }))
+    try {
+      await client('/users', {
+        query: { page: 1, name: undefined },
+        headers: { authorization: 'private-value' },
+        contract: { query: { parse, shape: { page: {}, name: {} } } }
+      })
+      expect(parse).toHaveBeenCalledOnce()
+      const log = JSON.stringify(info.mock.calls)
+      expect(log).toContain('durationMs')
+      expect(log).toContain('"omitted":["name"]')
+      expect(log).not.toContain('private-value')
+    }
+    finally {
+      info.mockRestore()
+    }
+  })
+
+  it('使用查询契约时拒绝绕过校验的内嵌查询参数', async () => {
+    const query = z.strictObject({ page: z.number() })
+    await expect(createClient()('/users?extra=yes', { query: { page: 1 }, contract: { query } })).rejects.toThrow('query')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('端点重试策略不重复提交写请求', async () => {
+    fetchMock.mockImplementation(async () => json(503, {}))
+    await expect(createClient({ retry: 1 })('/users', { method: 'POST' })).rejects.toMatchObject({ status: 503 })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('契约失败不发送请求', async () => {
+    const parse = () => { throw new Error('missing id') }
+    await expect(createClient()('/users', { contract: { body: { parse } } })).rejects.toThrow('missing id')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('调用方传入取消信号时仍执行端点超时', async () => {
+    fetchMock.mockImplementationOnce((_url, init) => new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+    }))
+    await expect(createClient({ timeout: 10, retry: false })('/users', {
+      signal: new AbortController().signal
+    })).rejects.toMatchObject({ data: { kind: 'timeout' } })
+  }, 500)
+
+  it('传输请求前应用契约的默认值，保留 false 与 null', async () => {
+    fetchMock.mockResolvedValueOnce(json(200, { code: 0 }))
+    await createClient()('/users', {
+      method: 'POST',
+      contract: {
+        query: { parse: () => ({ page: 1 }) },
+        body: { parse: () => ({ enabled: false, team: null }) }
+      }
+    })
+    expect(fetchMock.mock.calls[0]?.[0]).toContain('?page=1')
+    expect(fetchMock.mock.calls[0]?.[1]?.body).toBe('{"enabled":false,"team":null}')
   })
 
   describe('钩子组合', () => {
@@ -103,10 +178,10 @@ describe('domains/api/client', () => {
   })
 
   describe('失败只上报一次', () => {
-    it('GET 500 经默认重试后只派发一次 error hook 与一次 toast', async () => {
+    it('GET 500 经显式重试后只派发一次 error hook 与一次 toast', async () => {
       fetchMock.mockImplementation(async () => json(500, { message: '服务异常' }))
 
-      const error = await createClient()('/users').catch((e: unknown) => e) as ApiError
+      const error = await createClient()('/users', { retry: 1 }).catch((e: unknown) => e) as ApiError
 
       expect(fetchMock).toHaveBeenCalledTimes(2)
       expect(error.data).toMatchObject({ kind: 'http', code: 500 })
@@ -158,6 +233,14 @@ describe('domains/api/client', () => {
     })
   })
 
+  it('403 保留当前会话，不触发重新登录', async () => {
+    fetchMock.mockResolvedValueOnce(json(403, { message: '禁止访问' }))
+    await expect(createClient()('/users')).rejects.toMatchObject({ data: { httpStatus: 403 } })
+    expect(userSessionClear).not.toHaveBeenCalled()
+    expect(navigateToMock).not.toHaveBeenCalled()
+    expect(hookNames()).not.toContain('movk:api:unauthorized')
+  })
+
   describe('401 处理', () => {
     it.each([
       ['HTTP 401', () => json(401, { message: '未登录' })],
@@ -166,7 +249,7 @@ describe('domains/api/client', () => {
     ])('%s：派发 unauthorized、清理会话、重定向，再派发 error', async (_, respond) => {
       fetchMock.mockResolvedValue(respond())
 
-      await expect(createClient()('/me')).rejects.toMatchObject({ statusCode: 401 })
+      await expect(createClient()('/me')).rejects.toMatchObject({ status: 401 })
 
       expect(hookNames()).toEqual(['movk:api:request', 'movk:api:unauthorized', 'movk:api:error'])
       expect(userSessionClear).toHaveBeenCalled()

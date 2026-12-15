@@ -9,7 +9,7 @@ import { extendMovkLocale } from '../../src/runtime/composables/useMovkLocale'
 const mounted: Array<{ unmount: () => void }> = []
 
 // Nuxt UI 的 useLocale 在客户端是 shared composable，须卸载上一个实例，否则会沿用其注入的 locale
-async function mountInApp(locale: unknown, props: Record<string, unknown>) {
+async function mountInApp(locale: typeof zh_cn | undefined, props: Record<string, unknown>) {
   const wrapper = await mountSuspended(defineComponent({
     render: () => h(UApp, { locale }, () => h(MessageBox, { open: true, ...props }))
   }), { attachTo: document.body })

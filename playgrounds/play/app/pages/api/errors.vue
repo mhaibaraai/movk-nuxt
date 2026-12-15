@@ -8,8 +8,8 @@ function build(url: string, opts: UseApiFetchOptions = {}) {
 const business = build('/demo/errors?type=business')
 const http400 = build('/profile?fail=1')
 const http422 = build('/demo/errors?type=422')
-const http500 = build('/demo/errors?type=500', { retry: 0 })
-const network = build('/demo/errors?type=network', { retry: 0 })
+const http500 = build('/demo/errors?type=500')
+const network = build('/demo/errors?type=network')
 const timeout = build('/demo/errors?type=slow', { timeout: 500 })
 
 function describeError(err: ApiError | null | undefined) {
@@ -17,7 +17,10 @@ function describeError(err: ApiError | null | undefined) {
 
   return {
     kind: err.data?.kind,
-    statusCode: err.statusCode,
+    httpStatus: err.data?.httpStatus,
+    businessCode: err.data?.businessCode,
+    requestId: err.data?.requestId,
+    status: err.status,
     message: err.message,
     code: err.data?.code,
     endpoint: err.data?.endpoint,
@@ -33,7 +36,7 @@ const cases = [
   },
   {
     name: 'HTTP 400',
-    desc: '后端 createError 返回 400 → kind 为 http，statusCode 为 400。',
+    desc: '后端 createError 返回 400 → kind 为 http，status 为 400。',
     state: http400
   },
   {
@@ -43,7 +46,7 @@ const cases = [
   },
   {
     name: 'HTTP 500',
-    desc: '后端抛 500 → kind 为 http；默认 GET 会重试一次，错误只上报一次。',
+    desc: '后端抛 500 → kind 为 http；GET 默认不重试，错误只上报一次。',
     state: http500
   },
   {
@@ -53,7 +56,7 @@ const cases = [
   },
   {
     name: '请求超时',
-    desc: '通过 timeout 设置 500ms，服务端延迟 2s → kind 为 timeout。',
+    desc: '服务端延迟 2 秒，Nuxt 在 500 毫秒后取消请求。',
     state: timeout
   }
 ]
@@ -64,7 +67,7 @@ const cases = [
 
   <div class="p-4 flex flex-col gap-4">
     <p class="text-sm text-muted">
-      所有失败统一为 ApiError（NuxtError），按 error.data.kind 区分 business、http、network、timeout 场景。
+      按 error.data?.kind 查看接口错误分类。Nuxt 取消请求时可能仅返回超时消息。
     </p>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">

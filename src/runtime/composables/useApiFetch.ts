@@ -1,9 +1,26 @@
 import type { NitroFetchRequest } from 'nitropack/types'
 import type { UseApiFetchOptions, UseApiFetchReturn } from '../types/api'
-import { computed, toValue } from 'vue'
-import { useNuxtApp, useFetch } from '#app'
-import { buildApiFetchKey } from '../domains/api/fetch-key'
-import { deepToValue } from '../domains/api/deep-to-value'
+import { markRaw } from 'vue'
+import { createUseFetch, defineUseFetchAddon, useNuxtApp } from '#imports'
+
+type ApiFetch = <T = unknown, DataT = T>(
+  url: NitroFetchRequest | (() => NitroFetchRequest),
+  options?: UseApiFetchOptions<T, DataT>
+) => UseApiFetchReturn<DataT>
+
+const policy = defineUseFetchAddon<Pick<UseApiFetchOptions, 'endpoint' | 'unwrap' | 'businessCheck' | 'toast' | 'contract'>>({
+  key: opts => ['movk', opts.endpoint, opts.businessCheck, opts.unwrap, JSON.stringify(opts.toast)],
+  setup(opts) {
+    const { $api } = useNuxtApp()
+    const api = opts.endpoint ? $api.use(opts.endpoint) : $api
+    if (opts.contract) opts.contract = markRaw({ ...opts.contract })
+    // 单次超时使用 Nuxt 的取消信号，避免再叠加端点默认值。
+    if (opts.timeout !== undefined) {
+      opts.onRequest.unshift(({ options }) => { options.timeout = undefined })
+    }
+    opts.$fetch = api
+  }
+})
 
 /**
  * API Fetch 组合式函数
@@ -55,34 +72,4 @@ import { deepToValue } from '../domains/api/deep-to-value'
  * // 变形输出请用 transform 或直接消费自动解包后的 data，而非在 onResponse 中 return
  * ```
  */
-export function useApiFetch<T = unknown, DataT = T>(
-  url: NitroFetchRequest | (() => NitroFetchRequest),
-  options: UseApiFetchOptions<T, DataT> = {} as UseApiFetchOptions<T, DataT>
-): UseApiFetchReturn<DataT> {
-  const { $api } = useNuxtApp()
-
-  const { endpoint, ...fetchOptions } = options
-  const apiInstance = endpoint ? $api.use(endpoint) : $api
-
-  const fetchKey = computed<string>(() => {
-    const userKey = toValue(fetchOptions.key)
-    if (userKey) return userKey
-    return buildApiFetchKey({
-      endpoint,
-      businessCheck: fetchOptions.businessCheck,
-      unwrap: fetchOptions.unwrap,
-      toast: fetchOptions.toast,
-      method: toValue(fetchOptions.method),
-      url: typeof url === 'function' ? url() : url,
-      query: deepToValue(fetchOptions.query),
-      body: deepToValue(fetchOptions.body)
-    })
-  })
-
-  // toast / businessCheck / unwrap 与用户钩子经 useFetch 原样透传给 $api 客户端
-  return useFetch(url, {
-    ...fetchOptions,
-    key: fetchKey,
-    $fetch: apiInstance as typeof $fetch
-  } as Parameters<typeof useFetch>[1]) as UseApiFetchReturn<DataT>
-}
+export const useApiFetch: ApiFetch = createUseFetch<unknown, string, 'get', string, unknown, unknown, never[], undefined, [typeof policy]>({ addons: [policy] })
