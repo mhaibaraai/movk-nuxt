@@ -40,6 +40,8 @@ jobs:
         run: pnpm install
 
       - name: Prepare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm run dev:prepare
 
       - name: Verify tag matches package version

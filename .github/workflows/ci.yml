@@ -37,6 +37,8 @@ jobs:
         run: pnpm install
 
       - name: Prepare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm run dev:prepare
 
       - name: Run lint
@@ -82,6 +84,8 @@ jobs:
         run: pnpm install
 
       - name: Prepare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm run dev:prepare
 
       # AI Chat 随生产产物构建，密钥仅在 Worker 运行时配置
