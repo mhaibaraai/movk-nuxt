@@ -1,5 +1,16 @@
 # 📋 Changelog
 
+## [2.0.0-beta.6](https://github.com/mhaibaraai/movk-nuxt/compare/v2.0.0-beta.5...v2.0.0-beta.6) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* **vue:** 补齐运行时组件显式导入避免外部项目解析失败 ([70c346d](https://github.com/mhaibaraai/movk-nuxt/commit/70c346de033e98ef88385fec0be3463de1e00fc9))
+
+### 📝 Documentation
+
+* **skills:** 同步 movk-nuxt 2.0.0-beta.5 技能清单 ([a66f42d](https://github.com/mhaibaraai/movk-nuxt/commit/a66f42dc4559a72fda2d8f0de6ec828ed731b01d))
+* 更新首页 og-image 截图 ([f67ff44](https://github.com/mhaibaraai/movk-nuxt/commit/f67ff44a0f5661825baf8b9e20ad9a2c230ef02d))
+
 ## [2.0.0-beta.5](https://github.com/mhaibaraai/movk-nuxt/compare/v2.0.0-beta.4...v2.0.0-beta.5) (2026-12-17)
 
 ### ✨ Features
