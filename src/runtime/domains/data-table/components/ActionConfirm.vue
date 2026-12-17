@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { UButton } from '#components'
 import { computed, ref } from 'vue'
 import { resolveCallbackValue } from '../columns/utils'
 import { useMessageBox } from '../../../composables/useMessageBox'

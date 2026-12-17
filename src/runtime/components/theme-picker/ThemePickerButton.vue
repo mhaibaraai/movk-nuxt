@@ -12,6 +12,7 @@ interface ThemePickerButtonSlots {
 </script>
 
 <script lang="ts" setup>
+import { UButton } from '#components'
 import { useAppConfig } from '#imports'
 import { computed } from 'vue'
 import { resolveSwatchColor } from '../../domains/theme/theme-color'
