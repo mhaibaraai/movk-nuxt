@@ -18,6 +18,7 @@ vi.mock('#imports', async () => ({
 
 vi.mock('#build/movk-session', () => ({ useUserSession: undefined }))
 
+const { createNuxtRuntime } = await import('../../../../src/runtime/domains/api/platform')
 const { createOnResponse } = await import('../../../../src/runtime/domains/api/interceptors/response')
 const { getErrorContext } = await import('../../../../src/runtime/domains/api/errors')
 
@@ -41,10 +42,10 @@ const basePublic: MovkApiPublicConfig = {
 const nuxtApp = {
   runWithContext: (fn: () => unknown) => fn(),
   callHook
-} as unknown as Parameters<typeof createOnResponse>[0]['nuxtApp']
+} as unknown as Parameters<typeof createNuxtRuntime>[0]
 
 function create(config: Partial<ResolvedEndpointConfig> = {}) {
-  return createOnResponse({ endpoint: 'default', config: { ...baseResolved, ...config }, publicConfig: basePublic, nuxtApp })
+  return createOnResponse({ endpoint: 'default', config: { ...baseResolved, ...config }, publicConfig: basePublic, runtime: createNuxtRuntime(nuxtApp) })
 }
 
 function makeContext(

@@ -1,7 +1,7 @@
 import type { FetchContext, FetchError } from 'ofetch'
 import type { ApiError, ApiErrorData, ApiErrorKind, ApiResponseConfig } from '../../types/api'
 import { isPlainObject } from '@movk/core'
-import { createError, isNuxtError } from '#imports'
+import { createError, isPlatformError } from './platform'
 import { extractCode, extractMessage } from './response'
 
 const DEFAULT_MESSAGES: Record<ApiErrorKind, string> = {
@@ -34,7 +34,7 @@ export function createApiError(input: ApiErrorInput): ApiError {
 }
 
 export function isApiError(error: unknown): error is ApiError {
-  return isNuxtError(error) && isPlainObject(error.data) && typeof error.data.kind === 'string'
+  return isPlatformError(error) && isPlainObject(error.data) && typeof error.data.kind === 'string'
 }
 
 function isFetchError(error: unknown): error is FetchError {

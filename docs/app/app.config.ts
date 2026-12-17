@@ -59,7 +59,7 @@ export default defineAppConfig({
           ]
         },
         {
-          category: 'API 系统（Nuxt）',
+          category: 'API 系统',
           items: [
             '如何切换多端点并注入鉴权 token？',
             '响应如何自动从信封结构解包（dataKey）？',
@@ -109,7 +109,7 @@ export default defineAppConfig({
           ]
         },
         {
-          category: 'API System (Nuxt)',
+          category: 'API System',
           items: [
             'How do I switch between multiple endpoints and inject auth tokens?',
             'How does response auto-unwrapping from an envelope (dataKey) work?',

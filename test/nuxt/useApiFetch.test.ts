@@ -1,7 +1,16 @@
 import { expect, it } from 'vitest'
 import { useNuxtApp } from '#app'
 import { ref } from 'vue'
+import { useApi } from '../../src/runtime/composables/useApi'
 import { useApiFetch } from '../../src/runtime/composables/useApiFetch'
+
+it('useApi 与 Nuxt 注入的客户端共用默认端点', () => {
+  const app = useNuxtApp()
+  app.runWithContext(() => {
+    expect(useApi()).toBe(app.$api)
+    expect(useApi().use('default')).toBe(app.$api)
+  })
+})
 
 it('交给 Nuxt 区分不同 baseURL、表单数据和响应策略', () => {
   const app = useNuxtApp()

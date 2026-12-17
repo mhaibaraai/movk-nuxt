@@ -24,6 +24,7 @@ vi.mock('#build/movk-session', () => ({
   useUserSession: () => ({ clear: userSessionClear, fetch: vi.fn(async () => {}) })
 }))
 
+const { createNuxtRuntime } = await import('../../../src/runtime/domains/api/platform')
 const { createApiClient } = await import('../../../src/runtime/domains/api/client')
 
 const config: ResolvedEndpointConfig = {
@@ -42,7 +43,7 @@ const publicConfig: MovkApiPublicConfig = {
 const nuxtApp = {
   runWithContext: (fn: () => unknown) => fn(),
   callHook
-} as unknown as Parameters<typeof createApiClient>[0]['nuxtApp']
+} as unknown as Parameters<typeof createNuxtRuntime>[0]
 
 const fetchMock = vi.fn<typeof globalThis.fetch>()
 
@@ -51,7 +52,7 @@ function json(status: number, body: unknown): Response {
 }
 
 function createClient(overrides: Partial<ResolvedEndpointConfig> = {}) {
-  return createApiClient({ endpoint: 'default', config: { ...config, ...overrides }, publicConfig, nuxtApp })
+  return createApiClient({ endpoint: 'default', config: { ...config, ...overrides }, publicConfig, runtime: createNuxtRuntime(nuxtApp) })
 }
 
 function hookNames(): unknown[] {
@@ -87,7 +88,7 @@ describe('domains/api/client', () => {
 
   it('校验最终参数，日志只显示字段名和省略项', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => {})
-    const client = createApiClient({ endpoint: 'default', config, publicConfig: { debug: true }, nuxtApp })
+    const client = createApiClient({ endpoint: 'default', config, publicConfig: { debug: true }, runtime: createNuxtRuntime(nuxtApp) })
     const parse = vi.fn(z.object({ page: z.number() }).parse)
     fetchMock.mockResolvedValueOnce(json(200, { code: 0, data: 'private-value' }))
     try {
@@ -274,7 +275,7 @@ describe('domains/api/client', () => {
   it('自定义底层 fetch 时请求经该实现发出', async () => {
     const custom = vi.fn<typeof globalThis.fetch>(async () => json(200, { code: 0, data: 'via-custom' }))
 
-    const client = createApiClient({ endpoint: 'default', config, publicConfig, nuxtApp }, custom)
+    const client = createApiClient({ endpoint: 'default', config, publicConfig, runtime: createNuxtRuntime(nuxtApp) }, custom)
 
     await expect(client('/upload')).resolves.toBe('via-custom')
     expect(custom).toHaveBeenCalled()

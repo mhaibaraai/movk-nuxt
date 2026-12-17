@@ -25,8 +25,8 @@ function allocatePort() {
 
 async function verifyNuxtServerSsr(nuxtDir) {
   const entry = readFileSync(join(nuxtDir, '.output/server/chunks/virtual/entry.mjs'), 'utf8')
-  if (/from ['"]\.\.\/[^'"]*zod/.test(entry)) {
-    throw new Error('The Nitro server entry contains a broken relative import to zod locales.')
+  if (/from ['"]\.\.\/[^'"]*(?:zod|tailwind-variants)/.test(entry)) {
+    throw new Error('The Nitro server entry contains a broken relative import to a runtime dependency.')
   }
 
   const port = await allocatePort()
@@ -47,7 +47,7 @@ async function verifyNuxtServerSsr(nuxtDir) {
         throw new Error(`Nitro server exited early (${child.exitCode}): ${stderr}`)
       }
       try {
-        response = await fetch(`http://127.0.0.1:${port}/`)
+        response = await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(10000) })
         break
       }
       catch {
@@ -60,6 +60,9 @@ async function verifyNuxtServerSsr(nuxtDir) {
     const body = await response.text()
     if (response.status !== 200) {
       throw new Error(`Nitro SSR returned HTTP ${response.status}: ${body}\n${stderr}`)
+    }
+    if (!body.includes('>Packaged API</p>')) {
+      throw new Error('The packaged API client did not render the unwrapped server response.')
     }
     if (!body.includes('Nov 20, 2026')) {
       throw new Error('The Nitro SSR response did not render the packaged calendar control.')
@@ -134,12 +137,22 @@ const searchSchema = afz.object({ keyword: afz.string().optional() })
   }, {
     'nuxt.config.ts': 'export default defineNuxtConfig({ modules: [\'@movk/nuxt\'], css: [\'~/main.css\'], devtools: { enabled: false }, movk: { zod: { locale: \'zh-CN\' } }, ui: { experimental: { componentDetection: true } } })\n',
     'tsconfig.json': '{ "extends": "./.nuxt/tsconfig.app.json" }\n',
-    'app/app.vue': files['app.vue'],
+    'server/api/profile.get.ts': 'export default defineEventHandler(() => ({ code: 200, data: { name: \'Packaged API\' } }))\n',
+    'app/app.vue': files['app.vue']
+      .replace('</script>', 'const { data: profile } = await useApiFetch<{ name: string }>(\'/profile\')\n</script>')
+      .replace('<UApp>', '<UApp><p>{{ profile?.name }}</p>'),
     'app/main.css': files['main.css'],
     'app/check.ts': `import type { DataTableServerCsvContext } from '@movk/nuxt'
 import { computed, h, ref } from 'vue'
 
 export type Check = DataTableServerCsvContext
+
+export function checkApiEndpoints() {
+  const api = useApi()
+  api.use('default')
+  // @ts-expect-error Nuxt 只允许已声明的端点
+  api.use('misspelled')
+}
 
 export function checkAutoFormControlProps() {
   const { afz } = useAutoForm()
@@ -170,10 +183,22 @@ export function checkAutoFormControlProps() {
     'vite': versionOf('../playgrounds/vue/node_modules/vite/package.json')
   }, {
     ...files,
-    'vite.config.ts': 'import vue from \'@vitejs/plugin-vue\'\nimport movk from \'@movk/nuxt/vite\'\nimport { defineConfig } from \'vite\'\nexport default defineConfig({ plugins: [vue(), movk({ ui: { router: false, experimental: { componentDetection: [\'Separator\'] } } })] })\n',
+    'app.vue': files['app.vue'].replace('</script>', `
+const api = useApi()
+const request = useApiFetch<{ id: number }>('/profile', { immediate: false })
+const loadName = (): Promise<string> => api.use('v2')<string>('/name')
+void request.data.value?.id
+void loadName
+const events = useApiStream()
+const stream = () => events.stream('/events', { endpoint: 'v2' })
+void stream
+useUploadWithProgress()
+useDownloadWithProgress()
+</script>`),
+    'vite.config.ts': 'import vue from \'@vitejs/plugin-vue\'\nimport movk from \'@movk/nuxt/vite\'\nimport { defineConfig } from \'vite\'\nexport default defineConfig({ plugins: [vue(), movk({ api: true, ui: { router: false, experimental: { componentDetection: [\'Separator\'] } } })] })\n',
     'index.html': '<div id="app"></div><script type="module" src="/main.ts"></script>\n',
     'tsconfig.json': '{ "compilerOptions": { "module": "esnext", "moduleResolution": "bundler", "target": "esnext", "strict": true, "skipLibCheck": true, "types": ["vite/client", "@movk/nuxt/vue-plugin"] }, "include": ["*.ts", "*.vue"] }\n',
-    'main.ts': 'import \'./main.css\'\nimport { createApp } from \'vue\'\nimport plugin from \'@movk/nuxt/vue-plugin\'\nimport App from \'./app.vue\'\ncreateApp(App).use(plugin).mount(\'#app\')\n'
+    'main.ts': 'import \'./main.css\'\nimport { createApp } from \'vue\'\nimport plugin from \'@movk/nuxt/vue-plugin\'\nimport App from \'./app.vue\'\ncreateApp(App).use(plugin, { api: { endpoints: { v2: { baseURL: "/api/v2" } } } }).mount(\'#app\')\n'
   })
   run('pnpm', ['exec', 'vite', 'build'], vite)
   run('pnpm', ['exec', 'vue-tsc', '--noEmit'], vite)

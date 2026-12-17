@@ -2,7 +2,7 @@
 
 简体中文 | [English](./README.en.md)
 
-> 面向 Nuxt 与 Vue 的应用开发工具包。用 AutoForm 从 Zod Schema 生成表单，用 DataTable 的列配置构建表格，再按需加入独立组件和组合式函数。Nuxt 项目还可统一处理 API 请求、认证和文件传输。
+> 面向 Nuxt 与 Vue 的应用开发工具包。用 AutoForm 从 Zod Schema 生成表单，用 DataTable 的列配置构建表格，再按需加入独立组件和组合式函数。两种模式都可统一处理 API 请求、认证和文件传输。
 
 [![Install MCP in Cursor](https://nuxt.mhaibaraai.me/mcp/badge.svg)](https://nuxt.mhaibaraai.me/mcp/deeplink)
 [![Install MCP in VS Code](https://nuxt.mhaibaraai.me/mcp/badge.svg?ide=vscode)](https://nuxt.mhaibaraai.me/mcp/deeplink?ide=vscode)
@@ -18,13 +18,13 @@
 
 ## ✨ 特性
 
-表单、表格、组件和主题基于 Nuxt UI，可在 **Nuxt 4** 中使用，也可通过插件接入 **Vue + Vite**。API 集成适用于 **Nuxt 4**。
+表单、表格、组件和主题基于 Nuxt UI，可在 **Nuxt 4** 中使用，也可通过插件接入 **Vue + Vite**。Vue 可按需开启 API 集成。
 
 - **AutoForm — Schema 驱动表单**（✅ Nuxt ｜ ✅ Vue + Vite）- 基于 Zod v4 的「定义即渲染」，一份 Schema 同时声明数据结构、验证规则和 UI 配置，自动生成完整表单界面。
 - **DataTable — 数据表格**（✅ Nuxt ｜ ✅ Vue + Vite）- 基于 TanStack Table 封装，覆盖数据列、特殊列（选择/索引/展开/操作）、树形数据、行交互、外观定制、分页与加载更多。
 - **独立组件库**（✅ Nuxt ｜ ✅ Vue + Vite）- DatePicker、SearchForm、Tree、MessageBox、ThemePicker 等通用 UI 组件，无需依赖 AutoForm 即可独立使用。
 - **主题与 Composables**（✅ Nuxt ｜ ✅ Vue + Vite）- useTheme（主题读写与导出）、useMessageBox（命令式弹窗）、useDateFormatter（国际化日期）等非服务端组合式函数。
-- **API 集成系统**（✅ Nuxt ｜ ❌ Vue + Vite）- useApiFetch / useLazyApiFetch / useClientApiFetch 三件套 + useUploadWithProgress / useDownloadWithProgress，提供多端点、自动认证、业务状态码检查、数据解包、Toast 提示和进度监控；支持请求契约、独立查看 HTTP 状态和业务码。Nuxt 静态应用也可直连外部接口。
+- **API 集成系统**（✅ Nuxt ｜ ✅ Vue + Vite）- useApiFetch / useLazyApiFetch / useClientApiFetch 三件套 + useUploadWithProgress / useDownloadWithProgress，提供多端点、自动认证、业务状态码检查、数据解包、Toast 提示和进度监控；支持请求契约、独立查看 HTTP 状态和业务码。Nuxt 静态应用也可直连外部接口。
 - **类型安全** - 完整的 TypeScript 类型推断，从 Schema 到表单数据，组件 prop 回调与事件处理类型可索引访问派生。
 - **AI 友好** - 内置 MCP Server 与 llms.txt，组件、composable、文档可被 AI 智能体检索。
 
@@ -33,7 +33,11 @@
 ### 使用模版
 
 ```bash
+# Nuxt 4
 npm create nuxt@latest -- -t gh:mhaibaraai/movk-nuxt-starter
+
+# Vue + Vite
+npx giget@latest gh:mhaibaraai/movk-nuxt-starter/vue my-app
 ```
 
 或在 GitHub 上使用 [Movk Nuxt Starter](https://github.com/mhaibaraai/movk-nuxt-starter) 模版创建仓库。
@@ -68,7 +72,7 @@ export default defineNuxtConfig({
 
 ### Vue / Vite
 
-在纯 Vue + Vite 项目中，经 Vite 插件 + Vue 插件使用 UI 层（组件、主题、AutoForm、DataTable、非服务端 Composables）。**API 集成域在此模式下不可用。**
+在纯 Vue + Vite 项目中，经 Vite 插件 + Vue 插件使用 UI 层（组件、主题、AutoForm、DataTable、非服务端 Composables）。开启 `api: true` 后，通过 `useApi()` 和 `useApiFetch()` 请求接口。
 
 ```bash
 pnpm add @movk/nuxt @nuxt/ui zod tailwindcss vue-router
@@ -81,7 +85,7 @@ import vue from '@vitejs/plugin-vue'
 import movk from '@movk/nuxt/vite'
 
 export default defineConfig({
-  plugins: [vue(), movk()]
+  plugins: [vue(), movk({ api: true })]
 })
 ```
 
@@ -94,7 +98,9 @@ import movk from '@movk/nuxt/vue-plugin'
 import App from './App.vue'
 
 const router = createRouter({ routes: [], history: createWebHistory() })
-createApp(App).use(router).use(movk).mount('#app')
+createApp(App).use(router).use(movk, {
+  api: { endpoints: { default: { baseURL: '/api' } } }
+}).mount('#app')
 ```
 
 ```css
@@ -103,6 +109,8 @@ createApp(App).use(router).use(movk).mount('#app')
 ```
 
 根组件用 `<UApp>` 包裹（Toast / Tooltip / useMessageBox 必需）。详见[在线文档 · Vue / Vite](https://nuxt.mhaibaraai.me/docs/getting-started/vue)。
+
+在本地先用 `pnpm dev` 启动 3000 端口的示例后端，再在另一个终端启动 `pnpm dev:vue`。两个示例应用都可打开 `/api/quickstart`。
 
 ### 基础示例
 
@@ -257,7 +265,7 @@ const { data } = await useApiFetch('/users', { endpoint: 'v2' })
 带进度监控的文件上传：
 
 ```ts
-const { progress, uploading, upload, abort } = useUploadWithProgress()
+const { progress, status, upload, abort } = useUploadWithProgress()
 
 // 上传文件
 await upload('/api/upload', file, {
@@ -271,7 +279,7 @@ await upload('/api/upload', file, {
 带进度监控的文件下载：
 
 ```ts
-const { progress, downloading, download, abort } = useDownloadWithProgress()
+const { progress, status, download, abort } = useDownloadWithProgress()
 
 // 下载文件
 await download('/api/export/report', {

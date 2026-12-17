@@ -1,12 +1,11 @@
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
 
-  if (!session?.user) {
+  const authHeader = getHeader(event, 'authorization')
+  if (!session?.user || !session.token || authHeader !== `Bearer ${session.token}`) {
     throw createError({ statusCode: 401, message: '未登录' })
   }
 
-  // 校验 Authorization 头是否注入
-  const authHeader = getHeader(event, 'authorization') || ''
   await new Promise(r => setTimeout(r, 200))
 
   return {
@@ -14,7 +13,7 @@ export default defineEventHandler(async (event) => {
     message: 'ok',
     data: {
       user: session.user,
-      authHeader,
+      authenticated: true,
       checkedAt: new Date().toISOString()
     }
   }

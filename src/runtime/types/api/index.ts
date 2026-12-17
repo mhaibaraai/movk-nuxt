@@ -1,3 +1,4 @@
+export type { VueApiError, VueApiConfig, VueApiInstance, VueApiFetchOptions, VueApiFetchReturn } from './vue'
 export type {
   ApiAuthConfig,
   ApiEndpointPublicConfig,

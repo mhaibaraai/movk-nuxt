@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { $Fetch } from 'nitropack/types'
+import type { $Fetch } from 'ofetch'
 import {
   isAbortError,
   isReadableStream,

@@ -100,19 +100,15 @@ async function logout() {
 
       <Showcase
         title="令牌注入格式"
-        description="headerName + tokenType 决定最终请求头形态；后端 echo authHeader 字段供核对"
+        description="服务端校验请求头中的令牌和当前会话是否匹配"
         :state="{
           headerName: publicConfig.auth?.headerName ?? 'Authorization',
           tokenType: publicConfig.auth?.tokenType ?? 'Bearer',
-          echoed: protectedRes.data.value && typeof protectedRes.data.value === 'object'
-            ? (protectedRes.data.value as { authHeader?: string }).authHeader
+          authenticated: protectedRes.data.value && typeof protectedRes.data.value === 'object'
+            ? (protectedRes.data.value as { authenticated?: boolean }).authenticated
             : null
         }"
-      >
-        <p class="text-sm text-muted">
-          登录后再次请求受保护接口，可在 echoed 字段看到拦截器注入的 Authorization 值
-        </p>
-      </Showcase>
+      />
     </div>
   </div>
 </template>

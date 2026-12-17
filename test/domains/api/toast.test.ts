@@ -6,6 +6,7 @@ const fakeNuxtApp = vi.hoisted(() => ({
 }))
 const context = vi.hoisted(() => ({ available: true }))
 
+vi.mock('#build/movk-session', () => ({ useUserSession: undefined }))
 vi.mock('#imports', () => ({
   useNuxtApp: () => {
     throw new Error('[nuxt] instance unavailable')
@@ -14,7 +15,13 @@ vi.mock('#imports', () => ({
   useToast: () => ({ add: toastAdd })
 }))
 
-const { showToast } = await import('../../../src/runtime/domains/api/toast')
+const { getToast } = await import('../../../src/runtime/domains/api/platform')
+const { showToast: notify } = await import('../../../src/runtime/domains/api/toast')
+
+function showToast(...args: Parameters<typeof notify>) {
+  args[6] ??= { getToast } as never
+  notify(...args)
+}
 
 const baseGlobal = {
   enabled: true,
@@ -30,7 +37,7 @@ describe('domains/api/toast.showToast', () => {
 
   it('无 Nuxt 上下文时使用显式传入的 nuxtApp', () => {
     context.available = false
-    showToast('success', 'x', undefined, baseGlobal, undefined, undefined, fakeNuxtApp as never)
+    showToast('success', 'x', undefined, baseGlobal, undefined, undefined, { getToast: () => getToast(fakeNuxtApp as never) } as never)
     expect(toastAdd).toHaveBeenCalledTimes(1)
   })
 
@@ -236,4 +243,15 @@ describe('domains/api/toast.showToast', () => {
       expect(toastAdd).not.toHaveBeenCalled()
     })
   })
+})
+
+it('服务端上下文返回 Promise 时能取得同步创建的提示实例', () => {
+  const app = { runWithContext: async (fn: () => unknown) => fn() }
+  expect(getToast(app as never)?.add).toBe(toastAdd)
+})
+
+it('服务端不向首屏状态写入通知', async () => {
+  const { createNuxtRuntime } = await import('../../../src/runtime/domains/api/platform')
+  const app = { ...fakeNuxtApp, ssrContext: {} }
+  expect(createNuxtRuntime(app as never).getToast()).toBeNull()
 })

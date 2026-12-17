@@ -24,7 +24,8 @@ import { defaultOptions, getDefaultApiConfig } from './utils/defaults'
 import { formatMissingCollections, resolveMovkIcons } from './utils/icons'
 import { addTheme } from './utils/theme'
 import { includeMovkUiComponents } from './utils/ui-components'
-import { inlineZodLocalesInNitro, optimizeZodLocalesInVite } from './utils/zod'
+import { inlineRuntimeDependencies } from './utils/nitro'
+import { optimizeZodLocalesInVite } from './utils/zod'
 
 export * from './runtime/types'
 
@@ -132,9 +133,11 @@ function resolveModuleDependencies(nuxt: Nuxt): ModuleDependencies {
  * 按需登记 nuxt-auth-utils，因为它的插件会在 SSR 时读取会话并依赖会话密钥。
  */
 function usesSessionAuth(api?: MovkApiFullConfig): boolean {
-  return api?.enabled !== false
-    && api?.auth?.enabled === true
-    && (api.auth.tokenSource ?? 'session') === 'session'
+  if (!api || api.enabled === false) return false
+  const { endpoints, auth } = getDefaultApiConfig(api).publicConfig
+  return Object.values(endpoints).some(({ auth: endpointAuth }) =>
+    (endpointAuth?.enabled ?? auth.enabled)
+    && (endpointAuth?.tokenSource ?? auth.tokenSource) === 'session')
 }
 
 // 显式标注类型：函数形态的 moduleDependencies 引入 Nuxt，而 nuxt.options 经模块增强反向引用本模块，
@@ -211,10 +214,11 @@ const movkModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     if (options.zod) {
       addPlugin({ src: resolve('runtime/plugins/zod'), mode: 'all' })
       optimizeZodLocalesInVite(nuxt.options.vite)
-      nuxt.hook('nitro:config', (nitroConfig) => {
-        inlineZodLocalesInNitro(nitroConfig)
-      })
     }
+
+    nuxt.hook('nitro:config', (nitroConfig) => {
+      inlineRuntimeDependencies(nitroConfig, !!options.zod)
+    })
 
     const meta = await getPackageJsonMetadata(nuxt.options.rootDir)
 

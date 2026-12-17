@@ -15,7 +15,10 @@ export interface MovkApiEndpoints {}
  * 已声明的端点名联合
  * @description 派生自 MovkApiEndpoints 的键集合
  */
-export type MovkApiEndpointName = keyof MovkApiEndpoints & string
+type EndpointNames = keyof import('@movk/nuxt').MovkApiEndpoints & string
+
+// Vue 没有 Nuxt 的端点声明模板，名称在安装插件时才确定。
+export type MovkApiEndpointName = [EndpointNames] extends [never] ? string : EndpointNames
 
 /**
  * API 实例类型

@@ -14,6 +14,19 @@ const mergeToastConfig = createDefu((obj, key, value) => {
   return false
 })
 
+export function resolveEndpointName(publicConfig: MovkApiPublicConfig, endpoint?: string): string {
+  const { endpoints } = publicConfig
+  const defaultEndpoint = publicConfig.defaultEndpoint || 'default'
+  if (!endpoints || !Object.hasOwn(endpoints, defaultEndpoint)) {
+    throw new Error(`[@movk/nuxt] Missing default endpoint "${defaultEndpoint}"`)
+  }
+  if (!endpoint || endpoint === defaultEndpoint) return defaultEndpoint
+  if (Object.hasOwn(endpoints, endpoint)) return endpoint
+
+  console.warn(`[@movk/nuxt] Endpoint "${endpoint}" not found, using default`)
+  return defaultEndpoint
+}
+
 /**
  * 合并全局与端点配置为运行时实际生效的 ResolvedEndpointConfig
  *
@@ -27,13 +40,8 @@ export function resolveEndpointConfig(
   endpoint?: string,
   privateEndpoints?: Record<string, EndpointPrivateConfig>
 ): ResolvedEndpointConfig {
-  const endpointName = endpoint || publicConfig.defaultEndpoint || 'default'
-  const endpointConfig = publicConfig.endpoints?.[endpointName]
-
-  if (!endpointConfig) {
-    console.warn(`[@movk/nuxt] Endpoint "${endpointName}" not found, using default`)
-    return resolveEndpointConfig(publicConfig, publicConfig.defaultEndpoint || 'default', privateEndpoints)
-  }
+  const endpointName = resolveEndpointName(publicConfig, endpoint)
+  const endpointConfig = publicConfig.endpoints![endpointName]!
 
   const mergedHeaders = defu(
     privateEndpoints?.[endpointName]?.headers,

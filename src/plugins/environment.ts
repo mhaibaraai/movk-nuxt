@@ -51,12 +51,20 @@ export default function MovkEnvironmentPlugin(options: MovkUIOptions): UnpluginO
     extensions: ['.ts', '.mjs', '.js'],
     url: import.meta.url
   })
+  const apiPlatform = options.api && resolvePathSync('../runtime/vue/api-platform', {
+    extensions: ['.ts', '.mjs', '.js'],
+    url: import.meta.url
+  })
   const uiOverrides = buildUiOverrideMap(routerMode)
 
   return {
     name: 'movk:environment',
     enforce: 'pre',
     resolveId(id, importer) {
+      if (apiPlatform && importer && id.startsWith('.')) {
+        const target = normalize(dirname(importer) + '/' + id).replace(/\.m?js$/, '')
+        if (target === runtimeDir + '/domains/api/platform') return apiPlatform
+      }
       if (id === '#imports') return stubPath
       if (id === '#components') return MOVK_COMPONENTS_VIRTUAL
       // 把 @nuxt/ui runtime 内相对 *.vue 导入按文件名重定向到 Vue 覆盖版

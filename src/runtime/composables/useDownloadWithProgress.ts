@@ -3,15 +3,14 @@ import type { NitroFetchRequest } from 'nitropack/types'
 import type {
   ApiError,
   MovkApiEndpointName,
-  MovkApiPublicConfig,
   TransferRequestOptions,
   TransferResult,
   TransferStatus
 } from '../types/api'
 import { ref, shallowRef } from 'vue'
-import { useNuxtApp, useRuntimeConfig } from '#imports'
+import { useApiContext } from '../domains/api/platform'
 import { triggerDownload } from '@movk/core'
-import { resolveEndpointConfig } from '../domains/api/endpoint-config'
+import { resolveEndpointConfig, resolveEndpointName } from '../domains/api/endpoint-config'
 import { createApiError, isApiError } from '../domains/api/errors'
 import { isAbortError, isReadableStream } from '../domains/api/stream'
 import { readWithProgress, resolveFilename } from '../domains/api/download'
@@ -66,9 +65,7 @@ export function useDownloadWithProgress<T = Blob>(): {
   /** 中止下载 */
   abort: () => void
 } {
-  const publicConfig = useRuntimeConfig().public.movkApi as MovkApiPublicConfig
-  const nuxtApp = useNuxtApp()
-  const { $api } = nuxtApp
+  const { publicConfig, runtime, api: $api } = useApiContext()
 
   const progress = ref<number | null>(0)
   const status = ref<TransferStatus>('idle')
@@ -98,7 +95,7 @@ export function useDownloadWithProgress<T = Blob>(): {
       ...requestOptions
     } = options
 
-    const endpoint = endpointName || publicConfig.defaultEndpoint || 'default'
+    const endpoint = resolveEndpointName(publicConfig, endpointName)
     const client = $api.use(endpoint as MovkApiEndpointName)
     const urlStr = typeof url === 'string' ? url : url.url
 
@@ -150,7 +147,7 @@ export function useDownloadWithProgress<T = Blob>(): {
       triggerDownload(blob, finalFilename)
 
       const config = resolveEndpointConfig(publicConfig, endpoint)
-      showToast('success', `下载成功: ${finalFilename}`, requestOptions.toast, config.toast, config.response, method, nuxtApp)
+      showToast('success', `下载成功: ${finalFilename}`, requestOptions.toast, config.toast, config.response, method, runtime)
 
       status.value = 'success'
       data.value = blob as T

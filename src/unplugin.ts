@@ -19,6 +19,8 @@ import { formatMissingCollections, resolveMovkIcons } from './utils/icons'
 import { includeMovkUiComponents } from './utils/ui-components'
 
 export interface MovkUIOptions extends Pick<ModuleOptions, 'prefix' | 'theme' | 'icon' | 'zod'> {
+  /** 按需注册浏览器 API 客户端及组合式函数 */
+  api?: boolean
   /** 站点信息，注入 app.config.movkSite；name 作为主题 localStorage key 前缀 */
   site?: { url?: string, name?: string, description?: string }
   /**
@@ -32,7 +34,7 @@ export const runtimeDir = normalize(fileURLToPath(new URL('./runtime', import.me
 
 export { UI_COMPONENTS } from './utils/ui-components'
 
-/** movk 在 vue 模式自动导入的非服务端 composables 及其公开导出（排除 API 域），对齐 Nuxt addImportsDir 的导出面 */
+/** movk 在 vue 模式自动导入的非服务端 composables 及其公开导出，对齐 Nuxt addImportsDir 的导出面 */
 const MOVK_COMPOSABLES: Record<string, readonly string[]> = {
   useAutoForm: ['useAutoForm', 'defineControl', 'DEFAULT_CONTROLS', 'getAutoFormMetadata'],
   useTheme: ['useTheme'],
@@ -95,10 +97,21 @@ export const MovkPlugin = createUnplugin<MovkUIOptions | undefined>((_options = 
         : defu(ui.autoImport, {
             // 对齐 Nuxt：允许在 <template> 内使用自动导入（如复用页里 :data="makePeople(30)"）
             vueTemplate: true,
-            imports: Object.entries(MOVK_COMPOSABLES).map(([from, names]) => ({
-              from: join(runtimeDir, 'composables', from),
-              imports: [...names]
-            }))
+            imports: [
+              ...Object.entries(MOVK_COMPOSABLES).map(([from, names]) => ({
+                from: join(runtimeDir, 'composables', from),
+                imports: [...names]
+              })),
+              ...options.api
+                ? [
+                    { from: join(runtimeDir, 'vue/plugins/api'), imports: ['useApi'] },
+                    { from: join(runtimeDir, 'vue/composables/useApiFetch'), imports: ['useApiFetch', 'useLazyApiFetch', 'useClientApiFetch'] },
+                    ...['useApiStream', 'useUploadWithProgress', 'useDownloadWithProgress'].map(name => ({
+                      from: join(runtimeDir, 'composables', name), imports: [name]
+                    }))
+                  ]
+                : []
+            ]
           }),
       // movk 组件解析器注入 @nuxt/ui 的 unplugin-vue-components（defu 数组拼接），避免第二个实例触发重复检测
       components: ui.components === false

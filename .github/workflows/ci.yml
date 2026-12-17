@@ -54,6 +54,9 @@ jobs:
       - name: Build Vue playground
         run: pnpm run dev:vue:build
 
+      - name: Type check Vue playground
+        run: pnpm --filter ./playgrounds/vue typecheck
+
       - name: Verify packaged consumers
         run: pnpm run test:pack
 

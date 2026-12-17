@@ -194,4 +194,20 @@ describe('useUploadWithProgress', () => {
 
     expect(result.data).toEqual({ url: '/f/1' })
   })
+
+  it('未知端点回落默认端点时 error.data.endpoint 记录实际生效端点名', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const { upload } = useUploadWithProgress()
+      const promise = upload('/upload', new File(['x'], 'a.txt'), { endpoint: 'missing' as never })
+      ;(await nextXhr()).respond({ code: 500, message: '失败' })
+      const result = await promise
+
+      expect(result.error?.data?.endpoint).toBe('default')
+      expect(warn).toHaveBeenCalledTimes(1)
+    }
+    finally {
+      warn.mockRestore()
+    }
+  })
 })

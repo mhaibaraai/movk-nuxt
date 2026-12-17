@@ -3,15 +3,14 @@ import type { NitroFetchRequest } from 'nitropack/types'
 import type { FetchOptions } from 'ofetch'
 import type {
   ApiError,
-  MovkApiPublicConfig,
   TransferRequestOptions,
   TransferResult,
   TransferStatus
 } from '../types/api'
 import { ref, shallowRef } from 'vue'
-import { useNuxtApp, useRuntimeConfig } from '#imports'
+import { useApiContext } from '../domains/api/platform'
 import { createApiClient } from '../domains/api/client'
-import { resolveEndpointConfig } from '../domains/api/endpoint-config'
+import { resolveEndpointConfig, resolveEndpointName } from '../domains/api/endpoint-config'
 import { isApiError } from '../domains/api/errors'
 import type { XhrRequestInit } from '../domains/api/adapters/xhr'
 import { xhrFetch } from '../domains/api/adapters/xhr'
@@ -64,8 +63,7 @@ export function useUploadWithProgress<T = unknown>(): {
   /** 中止上传 */
   abort: () => void
 } {
-  const publicConfig = useRuntimeConfig().public.movkApi as MovkApiPublicConfig
-  const nuxtApp = useNuxtApp()
+  const { publicConfig, runtime } = useApiContext()
 
   const progress = ref<number | null>(0)
   const status = ref<TransferStatus>('idle')
@@ -98,10 +96,10 @@ export function useUploadWithProgress<T = unknown>(): {
       ...requestOptions
     } = options
 
-    const endpoint = endpointName || publicConfig.defaultEndpoint || 'default'
+    const endpoint = resolveEndpointName(publicConfig, endpointName)
     const config = resolveEndpointConfig(publicConfig, endpoint)
     // 外部端点无需 nitro 路由推断，按 ofetch 签名调用
-    const send = createApiClient({ endpoint, config, publicConfig, nuxtApp }, xhrFetch) as unknown as
+    const send = createApiClient({ endpoint, config, publicConfig, runtime }, xhrFetch) as unknown as
       (request: NitroFetchRequest, options: FetchOptions & XhrRequestInit) => Promise<T>
 
     const formData = new FormData()

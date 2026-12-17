@@ -1,3 +1,4 @@
+export * from './useApi'
 export * from './useApiFetch'
 export * from './useLazyApiFetch'
 export * from './useClientApiFetch'

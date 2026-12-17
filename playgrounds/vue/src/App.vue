@@ -5,15 +5,7 @@ import { zh_cn } from '@nuxt/ui/locale'
 const appConfig = useAppConfig()
 const { components, items } = useNavigation()
 
-// Vue + Vite 模式不含 API 域：过滤 API 分组与上传/下载进度条目（对应 main.ts 排除的路由）
-const PROGRESS = ['Upload Progress', 'Download Progress']
-const navComponents = components
-  .filter(group => group.label !== 'API')
-  .map(group => group.label === 'Composables'
-    ? { ...group, children: group.children?.filter(child => !PROGRESS.includes(child.label as string)) }
-    : group)
-
-provide('components', navComponents)
+provide('components', components)
 </script>
 
 <template>
@@ -43,7 +35,7 @@ provide('components', navComponents)
           <UNavigationMenu
             :collapsed="collapsed"
             variant="link"
-            :items="navComponents"
+            :items="components"
             orientation="vertical"
           />
         </template>
