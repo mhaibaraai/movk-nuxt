@@ -54,17 +54,17 @@ export async function prepare(files, dir) {
   }
 }
 
-export const skillsDir = '.agent-skills/37ede09e3f7cd859f3b61ffeb6ccd86ab517a9ca'
+export const skillsDir = '.agent-skills/72c3d97b909c5febf11ca8f0e3afd4661bd06d09'
 
 export default async function prepareSkills() {
   await prepare({
-    'movk-nuxt/SKILL.md': '268b7c0ff43785908ee948a48e845304e367403b',
-    'movk-nuxt/references/api.md': '1fd393eec78efa31f2215e73a5b8b6ad0241cc89',
+    'movk-nuxt/SKILL.md': '40d9afb6e4ad1b6248b346db593498830327ea98',
+    'movk-nuxt/references/api.md': 'bfa1eb3be6c384601de8d2c5d7bb942d2db62847',
     'movk-nuxt/references/auto-form.md': 'f69a6ecabfa1a7c1c3660ba8cb35f279c443047f',
     'movk-nuxt/references/components.md': '8990770fe60425c45580cb03da76bc41a1d81db7',
     'movk-nuxt/references/composables.md': '617552f55e73bdcdf842350de53e698c07798b69',
     'movk-nuxt/references/data-table.md': '5d50bd74c76cd835cfda483699d3fbb24a881e91',
     'movk-nuxt/references/public-api.md': 'd30a59cb99234fa4465fbd9f29f467250d247b02',
-    'movk-nuxt/references/setup.md': 'c61826a2bf8e084d32d1676d710bcd8a5902c71c'
+    'movk-nuxt/references/setup.md': '6d37aca9148dc95b528caa51de1eb204d224dcfe'
   }, skillsDir)
 }
