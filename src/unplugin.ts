@@ -89,6 +89,7 @@ export const MovkPlugin = createUnplugin<MovkUIOptions | undefined>((_options = 
   const uiOptions = defu(
     {
       prefix: 'U', // movk 强制 U 前缀（U* shim 依赖），不可被 ui.prefix 覆盖
+      scanPackages: ['@movk/nuxt'],
       // movk 组件与内置图标集的图标进构建期图标包（ui.icon.clientBundle 为 false 时整体让位）
       icon: movkIcons.length ? defu(ui.icon, { clientBundle: { icons: movkIcons } }) : ui.icon,
       // 把 movk 非服务端 composables 注入 @nuxt/ui 的 unplugin-auto-import 单实例（避免第二实例）

@@ -1,7 +1,7 @@
 <script lang="ts" setup generic="S extends z.ZodObject, T extends boolean = true, N extends boolean = false">
 import type { ComponentConfig, FormState, InferInput } from '@nuxt/ui'
 import type { z } from 'zod'
-import { UForm } from '#components'
+import { UButton, UForm, UTheme } from '#components'
 import { computed, ref, toRef, useAttrs, useTemplateRef } from 'vue'
 import { classifyFields } from '../domains/auto-form/fields'
 import { useAutoFormCore } from '../domains/auto-form/useAutoFormCore'

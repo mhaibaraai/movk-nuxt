@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -183,7 +183,9 @@ export function checkAutoFormControlProps() {
     'vite': versionOf('../playgrounds/vue/node_modules/vite/package.json')
   }, {
     ...files,
-    'app.vue': files['app.vue'].replace('</script>', `
+    'app.vue': files['app.vue']
+      .replace('<UApp>', '<UApp>\n    <MThemePicker />')
+      .replace('</script>', `
 const api = useApi()
 const request = useApiFetch<{ id: number }>('/profile', { immediate: false })
 const loadName = (): Promise<string> => api.use('v2')<string>('/name')
@@ -200,8 +202,16 @@ useDownloadWithProgress()
     'tsconfig.json': '{ "compilerOptions": { "module": "esnext", "moduleResolution": "bundler", "target": "esnext", "strict": true, "skipLibCheck": true, "types": ["vite/client", "@movk/nuxt/vue-plugin"] }, "include": ["*.ts", "*.vue"] }\n',
     'main.ts': 'import \'./main.css\'\nimport { createApp } from \'vue\'\nimport plugin from \'@movk/nuxt/vue-plugin\'\nimport App from \'./app.vue\'\ncreateApp(App).use(plugin, { api: { endpoints: { v2: { baseURL: "/api/v2" } } } }).mount(\'#app\')\n'
   })
-  run('pnpm', ['exec', 'vite', 'build'], vite)
+  run('pnpm', ['exec', 'vite', 'build', '--minify', 'false'], vite)
   run('pnpm', ['exec', 'vue-tsc', '--noEmit'], vite)
+  const assetsDir = join(vite, 'dist/assets')
+  for (const file of readdirSync(assetsDir).filter(f => f.endsWith('.js'))) {
+    const code = readFileSync(join(assetsDir, file), 'utf8')
+    const unresolved = code.match(/resolveComponent\(["'`]U[A-Z]\w*["'`]\)/g)
+    if (unresolved?.length) {
+      throw new Error(`Packaged Vue bundle ${file} contains unresolved UI components: ${[...new Set(unresolved)].join(', ')}`)
+    }
+  }
   const toggleGroupTheme = readFileSync(join(vite, 'node_modules/.nuxt-ui/ui/toggle-group.ts'), 'utf8')
   const separatorTheme = readFileSync(join(vite, 'node_modules/.nuxt-ui/ui/separator.ts'), 'utf8')
   if (!toggleGroupTheme.includes('inline-flex items-center') || !separatorTheme.includes('flex items-center text-center')) {

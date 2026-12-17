@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { UButton, UPopover, USelect, UTooltip } from '#components'
 import { useAppConfig, useColorMode } from '#imports'
 import { useClipboard } from '@vueuse/core'
 import { computed, ref } from 'vue'
