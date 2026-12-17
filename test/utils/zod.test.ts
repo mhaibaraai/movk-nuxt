@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   generateZodTemplate,
-  inlineZodLocalesInNitro,
   optimizeZodLocalesInVite,
-  resolveZodOptions,
-  ZOD_LOCALE_NITRO_INLINE
+  resolveZodOptions
 } from '../../src/utils/zod'
 
 const available = ['en', 'zhCN', 'zhTW', 'ja']
@@ -68,24 +66,6 @@ describe('generateZodTemplate', () => {
     expect(code).toContain(`import { zhCN, en } from 'zod/locales'`)
     expect(code).toContain('export const zodLocales = { zhCN, en }')
     expect(code).toContain('"requiredInputs": [undefined, null, ""]')
-  })
-})
-
-describe('inlineZodLocalesInNitro', () => {
-  it('externals 与 inline 缺省时自动初始化并写入 zod 语言包路径', () => {
-    const nitroConfig: { externals?: { inline?: unknown[] } } = {}
-    inlineZodLocalesInNitro(nitroConfig)
-    expect(nitroConfig.externals?.inline).toEqual([...ZOD_LOCALE_NITRO_INLINE])
-  })
-
-  it('保留消费方已有 inline 配置并避免重复追加', () => {
-    const customRule = /custom-pkg/
-    const nitroConfig: { externals?: { inline?: unknown[] } } = {
-      externals: { inline: [customRule, 'zod/'] }
-    }
-    inlineZodLocalesInNitro(nitroConfig)
-    inlineZodLocalesInNitro(nitroConfig)
-    expect(nitroConfig.externals?.inline).toEqual([customRule, 'zod/'])
   })
 })
 

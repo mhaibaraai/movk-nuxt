@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { FetchError } from 'ofetch'
 
+vi.mock('#build/movk-session', () => ({ useUserSession: undefined }))
 vi.mock('#imports', async () => await import('../../helpers/nuxt-error'))
 
 const { createApiError, getErrorContext, bindErrorContext, isApiError, toApiError } = await import('../../../src/runtime/domains/api/errors')

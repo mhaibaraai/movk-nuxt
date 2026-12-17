@@ -40,6 +40,7 @@ vi.mock('@movk/core', async () => {
   return { ...actual, triggerDownload: triggerDownloadMock }
 })
 
+const { createNuxtRuntime } = await import('../../src/runtime/domains/api/platform')
 const { createApiClient } = await import('../../src/runtime/domains/api/client')
 const { resolveEndpointConfig } = await import('../../src/runtime/domains/api/endpoint-config')
 const { useDownloadWithProgress } = await import('../../src/runtime/composables/useDownloadWithProgress')
@@ -50,7 +51,7 @@ function installApi(): void {
       endpoint: 'default',
       config: resolveEndpointConfig(basePublic, 'default'),
       publicConfig: basePublic,
-      nuxtApp: nuxtApp as never
+      runtime: createNuxtRuntime(nuxtApp as never)
     }),
     { use: () => api }
   )

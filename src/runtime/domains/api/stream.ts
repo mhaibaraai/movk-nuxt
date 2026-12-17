@@ -1,4 +1,4 @@
-import type { $Fetch, NitroFetchOptions } from 'nitropack/types'
+import type { $Fetch } from 'ofetch'
 import type { EventSourceMessage } from 'eventsource-parser'
 import type { ApiStreamOptions, EventStreamOptions } from '../../types/api/stream'
 import { EventSourceParserStream } from 'eventsource-parser/stream'
@@ -136,12 +136,11 @@ export async function openEventStream<T>(
   options: ApiStreamOptions<T> = {}
 ): Promise<AsyncGenerator<T>> {
   const { parse, headers, ...fetchOptions } = options
-  // ofetch 的 FetchOptions 把 method 放宽成 string，nitro 侧要求字面量联合，此处只做类型收窄
   const response = await $fetch.raw(url, {
     responseType: 'stream',
     ...fetchOptions,
     headers: withStreamAccept(headers)
-  } as NitroFetchOptions<string>)
+  })
   const body = response._data
 
   if (!isReadableStream(body)) {

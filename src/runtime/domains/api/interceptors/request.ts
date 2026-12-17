@@ -27,12 +27,12 @@ function toHeaderRecord(headers: unknown): Record<string, string> {
  * @description Headers 重建前会过滤 undefined 值，规避 ofetch 某些版本 `Record<string, string | undefined>` 导致的 TypeError
  */
 export function createOnRequest(deps: ApiClientDeps) {
-  const { config: resolvedConfig, nuxtApp } = deps
+  const { config: resolvedConfig, runtime } = deps
   const { auth: authConfig } = resolvedConfig
 
   return async function onRequest(context: FetchContext): Promise<void> {
     if (authConfig.enabled) {
-      const authHeaders = getAuthHeaders(authConfig, nuxtApp)
+      const authHeaders = getAuthHeaders(authConfig, runtime)
       const normalized = toHeaderRecord(context.options.headers)
       const headers = new Headers(normalized)
       for (const [key, value] of Object.entries(authHeaders)) {
@@ -41,6 +41,6 @@ export function createOnRequest(deps: ApiClientDeps) {
       context.options.headers = headers
     }
 
-    await nuxtApp.callHook('movk:api:request', context)
+    await runtime.onRequest(context)
   }
 }

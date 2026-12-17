@@ -35,8 +35,8 @@ function statusOf(state: { pending: { value: boolean }, error: { value: unknown 
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <Showcase
-        title="SSR 同步请求"
-        description="useApiFetch 在 SSR 阶段发起请求，首屏即可拿到接口数据或错误"
+        title="默认请求"
+        description="Nuxt 可在服务端预取，Vue 在组件初始化时请求"
       >
         <UBadge :color="statusOf(ssr).color" variant="subtle">
           {{ statusOf(ssr).text }}
@@ -46,7 +46,7 @@ function statusOf(state: { pending: { value: boolean }, error: { value: unknown 
 
       <Showcase
         title="延迟请求"
-        description="useLazyApiFetch 先完成页面渲染再进入 pending，期间数据为空"
+        description="Nuxt 不阻塞路由切换，Vue 在挂载后请求"
       >
         <UBadge :color="statusOf(lazy).color" variant="subtle">
           {{ statusOf(lazy).text }}

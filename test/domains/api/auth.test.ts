@@ -21,6 +21,7 @@ vi.mock('#imports', () => ({
   useRuntimeConfig: contextLost
 }))
 
+const { createNuxtRuntime } = await import('../../../src/runtime/domains/api/platform')
 const { getAuthHeaders } = await import('../../../src/runtime/domains/api/auth')
 
 const nuxtApp = {
@@ -31,7 +32,7 @@ const nuxtApp = {
       nested: { key: 'NESTED-KEY' }
     }
   }
-} as unknown as Parameters<typeof getAuthHeaders>[1]
+} as unknown as Parameters<typeof createNuxtRuntime>[0]
 
 const baseAuth: ApiAuthConfig = {
   enabled: true,
@@ -41,18 +42,18 @@ const baseAuth: ApiAuthConfig = {
 
 describe('domains/api/auth', () => {
   it('未启用认证时返回空对象', () => {
-    expect(getAuthHeaders({ ...baseAuth, enabled: false }, nuxtApp)).toEqual({})
+    expect(getAuthHeaders({ ...baseAuth, enabled: false }, createNuxtRuntime(nuxtApp))).toEqual({})
   })
 
   it('默认从 session 取 token', () => {
-    expect(getAuthHeaders(baseAuth, nuxtApp)).toEqual({ Authorization: 'Bearer SESSION-TOKEN' })
+    expect(getAuthHeaders(baseAuth, createNuxtRuntime(nuxtApp))).toEqual({ Authorization: 'Bearer SESSION-TOKEN' })
   })
 
   it('未安装 nuxt-auth-utils 时 session 模式不注入请求头', () => {
     const original = sessionState.useUserSession
     sessionState.useUserSession = undefined
     try {
-      expect(getAuthHeaders(baseAuth, nuxtApp)).toEqual({})
+      expect(getAuthHeaders(baseAuth, createNuxtRuntime(nuxtApp))).toEqual({})
     }
     finally {
       sessionState.useUserSession = original
@@ -64,7 +65,7 @@ describe('domains/api/auth', () => {
       ...baseAuth,
       tokenSource: 'public-runtime-config',
       tokenPath: 'llmApiKey'
-    }, nuxtApp)
+    }, createNuxtRuntime(nuxtApp))
 
     expect(headers).toEqual({ Authorization: 'Bearer PUBLIC-KEY' })
   })
@@ -74,7 +75,7 @@ describe('domains/api/auth', () => {
       ...baseAuth,
       tokenSource: 'public-runtime-config',
       tokenPath: 'nested.key'
-    }, nuxtApp)
+    }, createNuxtRuntime(nuxtApp))
 
     expect(headers).toEqual({ Authorization: 'Bearer NESTED-KEY' })
   })
@@ -84,7 +85,7 @@ describe('domains/api/auth', () => {
       ...baseAuth,
       tokenSource: 'public-runtime-config',
       tokenPath: 'missing.key'
-    }, nuxtApp)
+    }, createNuxtRuntime(nuxtApp))
 
     expect(headers).toEqual({})
   })
@@ -97,8 +98,13 @@ describe('domains/api/auth', () => {
       tokenType: 'Custom',
       customTokenType: 'ApiKey',
       headerName: 'X-Auth'
-    }, nuxtApp)
+    }, createNuxtRuntime(nuxtApp))
 
     expect(headers).toEqual({ 'X-Auth': 'ApiKey PUBLIC-KEY' })
   })
+})
+
+it('服务端上下文返回 Promise 时仍读取当前请求的会话', () => {
+  const app = { runWithContext: async (fn: () => unknown) => fn() }
+  expect(getAuthHeaders(baseAuth, createNuxtRuntime(app as never))).toEqual({ Authorization: 'Bearer SESSION-TOKEN' })
 })

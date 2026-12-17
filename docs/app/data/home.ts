@@ -2,7 +2,7 @@ export const homeCopy = {
   'zh-CN': {
     title: '用可组合的工具构建',
     titleContinuation: 'Nuxt 和 Vue 应用',
-    description: '用 Zod Schema 生成表单，用列配置构建表格，再按需加入组件与组合式函数。Nuxt 项目还可以统一处理 API 请求、认证和文件传输。',
+    description: '用 Zod Schema 生成表单，用列配置构建表格，再按需加入组件与组合式函数。两种模式都可以统一处理 API 请求、认证和文件传输。',
     getStarted: '快速开始',
     viewSource: '在 GitHub 查看',
     featuresTitle: '按需组合应用能力',
@@ -10,12 +10,12 @@ export const homeCopy = {
       autoForm: { title: 'AutoForm', description: '用一份 Zod Schema 定义字段、校验和条件显示，生成可定制的表单。' },
       dataTable: { title: 'DataTable', description: '用列配置组织数据，按需添加排序、行选择、树形数据和分页。' },
       components: { title: '组件与组合式函数', description: '按需引入日期选择器、树形组件、确认弹窗和主题工具。' },
-      api: { title: 'API 集成', description: '在 Nuxt 中统一配置请求端点、认证和响应处理，并追踪上传与下载进度。' }
+      api: { title: 'API 集成', description: '统一配置请求端点、认证和响应处理，并追踪上传与下载进度。' }
     },
     setupTitle: '选择你的接入方式',
     nuxtDescription: '注册 Nuxt 模块，即可使用表单、表格、组件、主题和 API 集成。',
     nuxtGuide: 'Nuxt 安装指南',
-    vueDescription: '通过 Vite 和 Vue 插件使用表单、表格、组件、主题和客户端组合式函数。',
+    vueDescription: '通过 Vite 和 Vue 插件使用表单、表格、组件、主题和 API 客户端。',
     vueGuide: 'Vue + Vite 接入指南',
     aiDescription: '通过文档站的 MCP 和 llms.txt，让 AI 助手查阅组件 API 和用法。',
     aiGuide: 'AI 工具接入指南',
@@ -55,7 +55,7 @@ export const homeCopy = {
   'en': {
     title: 'Building blocks for Nuxt and Vue apps',
     titleContinuation: '',
-    description: 'Generate forms from Zod schemas, build tables from column definitions, and add components and composables as you need them. In Nuxt, you can also integrate API requests, authentication, and file transfers.',
+    description: 'Generate forms from Zod schemas, build tables from column definitions, and add components and composables as you need them. Both runtimes can integrate API requests, authentication, and file transfers.',
     getStarted: 'Get started',
     viewSource: 'View on GitHub',
     featuresTitle: 'Pick what your app needs',
@@ -63,12 +63,12 @@ export const homeCopy = {
       autoForm: { title: 'AutoForm', description: 'Generate a customizable form from a Zod schema that defines fields, validation, and conditional visibility.' },
       dataTable: { title: 'DataTable', description: 'Define columns and add sorting, row selection, nested rows, and pagination as needed.' },
       components: { title: 'Components and composables', description: 'Add date pickers, tree views, confirmation dialogs, and theming tools where you need them.' },
-      api: { title: 'API integration', description: 'Configure endpoints, authentication, and response handling in Nuxt, with progress tracking for uploads and downloads.' }
+      api: { title: 'API integration', description: 'Configure endpoints, authentication, and response handling, with progress tracking for uploads and downloads.' }
     },
     setupTitle: 'Choose your setup',
     nuxtDescription: 'Register the Nuxt module to use forms, tables, components, theming, and API integration.',
     nuxtGuide: 'Nuxt installation guide',
-    vueDescription: 'Use the Vite and Vue plugins to add forms, tables, components, theming, and client-side composables.',
+    vueDescription: 'Use the Vite and Vue plugins to add forms, tables, components, theming, and the API client.',
     vueGuide: 'Vue + Vite setup guide',
     aiDescription: 'Connect your AI assistant to the docs site’s MCP server and llms.txt to look up component APIs and examples.',
     aiGuide: 'AI tools setup guide',

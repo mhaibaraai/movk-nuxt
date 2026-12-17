@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Nuxt 4 模块开发指南。涵盖 AutoForm、DataTable、API 集成、通用组件/Composables，以及 Vite/Vue 兼容层（不含 API 域）。
+Nuxt 4 模块开发指南。涵盖 AutoForm、DataTable、API 集成、通用组件/Composables，以及 Vite/Vue 兼容层。
 
 ## 常用命令
 
@@ -25,7 +25,7 @@ pnpm docs:build       # 文档预渲染检查
   - `src/runtime/composables/` & `src/runtime/components/`：公开能力入口
   - `src/runtime/vue/`：Vue 兼容层桩与配置
   - `src/utils/` vs `src/runtime/utils/`：前者为构建期工具（**禁止在 runtime 引入**）；两模式共享纯函数置于后者
-- **依赖分界**：依赖 Nuxt/Nitro 运行时（API、上传下载、`nuxt-auth-utils`）仅归属 `domains/api/`，禁止纳入 Vue 模式。
+- **依赖分界**：API 请求管线由两端共享。Nuxt 会话、私有配置与 Nitro 运行时不得进入 Vue 构建，Vue 通过 `runtime/vue/api-platform.ts` 接入。
 
 ## 关键规范与禁忌
 

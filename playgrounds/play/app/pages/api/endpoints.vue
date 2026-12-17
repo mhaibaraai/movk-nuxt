@@ -1,9 +1,7 @@
 <script setup lang="ts">
-const { $api } = useNuxtApp()
-const publicConfig = useRuntimeConfig().public.movkApi
+import { endpoints } from '../../../../endpoints'
 
-// useFetch('')
-
+const $api = useApi()
 const defaultRes = useApiFetch('/profile')
 const v2Res = useApiFetch('/profile', { endpoint: 'v2' })
 
@@ -36,7 +34,7 @@ async function callImperativeV2() {
       :state="defaultRes.data.value"
     >
       <UBadge variant="subtle">
-        baseURL: {{ publicConfig.endpoints?.default?.baseURL }}
+        baseURL: {{ endpoints.default?.baseURL }}
       </UBadge>
       <UButton size="sm" variant="outline" @click="defaultRes.refresh()">
         刷新
@@ -49,7 +47,7 @@ async function callImperativeV2() {
       :state="v2Res.data.value"
     >
       <UBadge color="secondary" variant="subtle">
-        baseURL: {{ publicConfig.endpoints?.v2?.baseURL }}
+        baseURL: {{ endpoints.v2?.baseURL }}
       </UBadge>
       <UButton size="sm" variant="outline" @click="v2Res.refresh()">
         刷新
@@ -58,7 +56,7 @@ async function callImperativeV2() {
 
     <Showcase
       title="命令式调用 $api.use()"
-      description="脱离 useFetch 上下文，直接通过 $api.use(name) 取得端点实例并发起裸请求"
+      description="通过 useApi() 获取客户端，再用 use(name) 切换端点"
       :state="imperativeError ? { error: imperativeError } : imperativeData"
     >
       <UButton
@@ -73,14 +71,13 @@ async function callImperativeV2() {
 
     <Showcase
       title="当前生效配置"
-      description="runtimeConfig.public.movkApi 中的端点列表与默认端点名"
+      description="两个示例应用使用相同的端点配置"
       :state="{
-        defaultEndpoint: publicConfig.defaultEndpoint,
-        endpoints: publicConfig.endpoints
+        endpoints
       }"
     >
       <p class="text-sm text-muted">
-        在 nuxt.config 的 movk.api.endpoints 注册新别名后即可被 endpoint 选项引用
+        在 API 配置的 endpoints 注册新别名后即可被 endpoint 选项引用
       </p>
     </Showcase>
   </div>

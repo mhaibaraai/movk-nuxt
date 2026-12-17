@@ -62,6 +62,18 @@ describe('module 按需登记 nuxt-auth-utils', () => {
     expect(await hasAuthUtils({ api: { auth: { enabled: true, tokenSource: 'session' } } })).toBe(true)
   })
 
+  it('依据端点实际生效的会话配置登记', async () => {
+    expect(await hasAuthUtils({
+      api: { endpoints: { private: { auth: { enabled: true } } } }
+    })).toBe(true)
+    expect(await hasAuthUtils({
+      api: {
+        auth: { tokenSource: 'public-runtime-config' },
+        endpoints: { private: { auth: { enabled: true } } }
+      }
+    })).toBe(false)
+  })
+
   it('token 来自 public-runtime-config 时不登记', async () => {
     expect(await hasAuthUtils({ api: { auth: { enabled: true, tokenSource: 'public-runtime-config' } } })).toBe(false)
   })

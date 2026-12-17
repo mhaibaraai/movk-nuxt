@@ -8,14 +8,27 @@ interface UserSessionLike {
   fetch?: () => Promise<void>
 }
 
-/** 未安装 nuxt-auth-utils 或不在可用上下文中时返回 null；useUserSession 依赖 useState，须用 nuxtApp.runWithContext 恢复 Nuxt 上下文 */
-export function getUserSession(nuxtApp: ReturnType<typeof useNuxtApp>): UserSessionLike | null {
-  if (!useUserSession) return null
+// Nuxt 在服务端用 callAsync 包装返回值。同步组合式函数的结果须在回调内取得。
+export function resolveInContext<T>(app: ReturnType<typeof useNuxtApp>, resolve: () => T): T | null {
+  let value: T | null = null
+  app.runWithContext(() => {
+    try {
+      value = resolve()
+    }
+    catch {
+      value = null
+    }
+  })
+  return value
+}
 
-  try {
-    return nuxtApp.runWithContext(useUserSession) as UserSessionLike
-  }
-  catch {
-    return null
-  }
+function isSession(value: unknown): value is UserSessionLike {
+  return !!value && typeof value === 'object'
+    && (!('clear' in value) || typeof value.clear === 'function')
+    && (!('fetch' in value) || typeof value.fetch === 'function')
+}
+
+export function getUserSession(nuxtApp: ReturnType<typeof useNuxtApp>): UserSessionLike | null {
+  const session = useUserSession && resolveInContext(nuxtApp, useUserSession)
+  return isSession(session) ? session : null
 }

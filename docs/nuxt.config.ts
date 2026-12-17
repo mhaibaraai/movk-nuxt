@@ -179,12 +179,12 @@ export default defineNuxtConfig({
   llms: {
     domain: 'https://nuxt.mhaibaraai.me',
     title: 'Movk Nuxt',
-    description: '面向 Nuxt 与 Vue 的应用开发工具包，提供 Schema 驱动的表单、可配置的数据表格、独立组件和组合式函数，支持在 Nuxt 中接入 API。',
+    description: '面向 Nuxt 与 Vue 的应用开发工具包，提供 Schema 驱动的表单、可配置的数据表格、独立组件和组合式函数，支持在 Nuxt 和 Vue + Vite 中接入 API。',
     full: {
       title: 'Movk Nuxt | Nuxt 与 Vue 应用开发工具包',
-      description: 'Movk Nuxt 基于 Nuxt UI 提供可组合的应用开发能力。AutoForm 使用 Zod v4 Schema 定义表单控件、校验、布局和条件显示。DataTable 使用列配置组织数据，支持排序、行选择、树形数据和分页。日期选择器、树形组件、确认弹窗与主题工具可独立使用。Nuxt 4 项目还可通过 useApiFetch 系列配置请求端点、认证和响应处理，并追踪上传与下载进度。Vue + Vite 项目可通过 @movk/nuxt/vite 和 @movk/nuxt/vue-plugin 使用表单、表格、组件、主题和客户端组合式函数。'
+      description: 'Movk Nuxt 基于 Nuxt UI 提供可组合的应用开发能力。AutoForm 使用 Zod v4 Schema 定义表单控件、校验、布局和条件显示。DataTable 使用列配置组织数据，支持排序、行选择、树形数据和分页。日期选择器、树形组件、确认弹窗与主题工具可独立使用。Nuxt 4 和 Vue + Vite 项目都可通过 useApiFetch 系列配置请求端点、认证和响应处理，并追踪上传与下载进度。Vue + Vite 项目可通过 @movk/nuxt/vite 和 @movk/nuxt/vue-plugin 使用表单、表格、组件、主题和 API 客户端。'
     },
-    notes: ['nuxt', 'nuxt4', 'vue', 'vite', 'vue-plugin', 'standalone-components', 'autoform', 'zod', 'zod-v4', 'schema-driven', 'data-table', 'table', 'tanstack-table', 'tree', 'api', 'fetch', 'auth', 'upload', 'download', 'progress', 'theme', 'message-box', 'ui-components', 'composables', 'nuxt-ui', 'vueuse', '纯 Vue + Vite 场景用 @movk/nuxt/vite 引入 UI/表单/表格/主题/非服务端 Composables；API 集成域（useApiFetch、上传下载、auth、toast）仅 Nuxt 模式可用']
+    notes: ['nuxt', 'nuxt4', 'vue', 'vite', 'vue-plugin', 'standalone-components', 'autoform', 'zod', 'zod-v4', 'schema-driven', 'data-table', 'table', 'tanstack-table', 'tree', 'api', 'fetch', 'auth', 'upload', 'download', 'progress', 'theme', 'message-box', 'ui-components', 'composables', 'nuxt-ui', 'vueuse', 'Vue + Vite 通过 movk({ api: true }) 开启请求、上传下载与 SSE，认证回调在 Vue 插件中配置']
   },
 
   mcp: {

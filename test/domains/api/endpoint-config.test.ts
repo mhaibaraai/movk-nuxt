@@ -85,3 +85,7 @@ it('请求策略允许端点覆盖全局配置', () => {
   expect(resolveEndpointConfig(config)).toMatchObject({ timeout: 3000, retry: 1 })
   expect(resolveEndpointConfig(config, 'slow')).toMatchObject({ timeout: 60000, retry: false })
 })
+
+it('缺少默认端点时返回明确的配置错误', () => {
+  expect(() => resolveEndpointConfig({ endpoints: {} })).toThrow('Missing default endpoint "default"')
+})

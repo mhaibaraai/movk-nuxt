@@ -1,3 +1,5 @@
+import { endpoints } from '../endpoints'
+
 export default defineNuxtConfig({
   modules: ['@movk/nuxt'],
 
@@ -41,18 +43,7 @@ export default defineNuxtConfig({
       locales: ['zh-CN']
     },
     api: {
-      endpoints: {
-        default: { baseURL: '/api' },
-        v2: { baseURL: '/api/demo/v2' },
-        mutation: {
-          baseURL: '/api/demo',
-          toast: { success: { methods: ['POST', 'PUT', 'PATCH', 'DELETE'] } }
-        },
-        raw: {
-          baseURL: '/api/demo/raw',
-          response: { businessCheck: false, unwrap: false }
-        }
-      },
+      endpoints,
       auth: {
         enabled: true,
         sessionTokenPath: 'token',

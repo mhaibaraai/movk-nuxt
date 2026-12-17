@@ -9,7 +9,11 @@ const defaultInstance = {
   use: (endpoint: string) => (endpoint === 'v2' ? v2Instance : defaultInstance)
 }
 
-vi.mock('#app', () => ({
+vi.mock('#build/movk-session', () => ({ useUserSession: undefined }))
+vi.mock('#imports', () => ({
+  createError: (input: { message: string }) => Object.assign(new Error(input.message), input),
+  isNuxtError: (error: Error) => 'data' in error,
+  useRuntimeConfig: () => ({ public: {} }),
   useNuxtApp: () => ({ $api: defaultInstance })
 }))
 
@@ -109,5 +113,32 @@ describe('useApiStream', () => {
     abort()
 
     expect(signal?.aborted).toBe(true)
+  })
+
+  it('旧流结束后仍能中止当前流', async () => {
+    streamMock.mockImplementation(async () => emit('chunk', 'next'))
+    const { stream, abort, status } = useApiStream()
+    const oldSignal = new AbortController()
+    const previous = stream('/chat', { signal: oldSignal.signal })
+    const current = stream('/chat')
+
+    await previous.next()
+    await current.next()
+    await previous.return(undefined)
+    oldSignal.abort()
+    const signal = streamMock.mock.calls[1]![1].signal
+    expect(signal.aborted).toBe(false)
+    expect(status.value).toBe('streaming')
+    abort()
+    expect(signal.aborted).toBe(true)
+    await expect(current.next()).resolves.toMatchObject({ done: true })
+    expect(status.value).toBe('aborted')
+  })
+
+  it('外部信号已取消时不发请求', async () => {
+    const { stream, status } = useApiStream()
+    await expect(collect(stream('/chat', { signal: AbortSignal.abort() }))).resolves.toEqual([])
+    expect(streamMock).not.toHaveBeenCalled()
+    expect(status.value).toBe('aborted')
   })
 })

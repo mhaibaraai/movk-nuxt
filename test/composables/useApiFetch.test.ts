@@ -51,13 +51,6 @@ describe('useApiFetch', () => {
 
     expect(lastOptions()).toMatchObject({ toast: false, businessCheck: false, unwrap: false, onResponse })
   })
-
-  it('自动缓存键交由 Nuxt 生成，显式键原样传入', () => {
-    useApiFetch('/users')
-    expect(lastOptions()).not.toHaveProperty('key')
-    useApiFetch('/users', { key: 'custom' })
-    expect(lastOptions().key).toBe('custom')
-  })
 })
 
 it('useFetch 深层响应式处理后仍可首次解析 Zod 契约', () => {

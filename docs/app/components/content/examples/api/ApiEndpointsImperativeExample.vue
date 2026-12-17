@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { $api } = useNuxtApp()
+const $api = useApi()
 
 const data = ref<unknown>(null)
 const pending = ref(false)

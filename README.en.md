@@ -2,7 +2,7 @@
 
 English | [简体中文](./README.md)
 
-> An application toolkit for Nuxt and Vue. Generate forms from Zod schemas with AutoForm, build tables from column definitions with DataTable, and add standalone components and composables as needed. Nuxt projects can also integrate API requests, authentication, and file transfers.
+> An application toolkit for Nuxt and Vue. Generate forms from Zod schemas with AutoForm, build tables from column definitions with DataTable, and add standalone components and composables as needed. Both runtimes can integrate API requests, authentication, and file transfers.
 
 [![Install MCP in Cursor](https://nuxt.mhaibaraai.me/mcp/badge.svg)](https://nuxt.mhaibaraai.me/mcp/deeplink)
 [![Install MCP in VS Code](https://nuxt.mhaibaraai.me/mcp/badge.svg?ide=vscode)](https://nuxt.mhaibaraai.me/mcp/deeplink?ide=vscode)
@@ -18,13 +18,13 @@ English | [简体中文](./README.md)
 
 ## ✨ Features
 
-Forms, tables, components, and theming build on Nuxt UI. Use them in **Nuxt 4** or with the plugins for **Vue + Vite**. API integration is available in **Nuxt 4**.
+Forms, tables, components, and theming build on Nuxt UI. Use them in **Nuxt 4** or with the plugins for **Vue + Vite**. Vue can opt into API integration.
 
 - **AutoForm — Schema-driven forms** (✅ Nuxt ｜ ✅ Vue + Vite) - Built on Zod v4 with a "define-is-render" model: a single Schema declares the data structure, validation rules, and UI configuration at once, automatically generating a complete form interface.
 - **DataTable — Data table** (✅ Nuxt ｜ ✅ Vue + Vite) - Wraps TanStack Table, covering data columns, special columns (selection / index / expand / actions), tree-structured data, row interactions, appearance customization, pagination, and load-more.
 - **Standalone component library** (✅ Nuxt ｜ ✅ Vue + Vite) - General-purpose UI components such as DatePicker, SearchForm, Tree, MessageBox, and ThemePicker, usable on their own without AutoForm.
 - **Theming and Composables** (✅ Nuxt ｜ ✅ Vue + Vite) - Non-server composition functions such as useTheme (theme read/write and export), useMessageBox (imperative dialogs), and useDateFormatter (i18n dates).
-- **API integration system** (✅ Nuxt ｜ ❌ Vue + Vite) - The useApiFetch / useLazyApiFetch / useClientApiFetch trio plus useUploadWithProgress / useDownloadWithProgress, providing multi-endpoint support, automatic authentication, business status-code checks, data unwrapping, Toast notifications, and progress monitoring; supports request contracts and reports HTTP status separately from business codes. Static Nuxt apps can call external APIs directly.
+- **API integration system** (✅ Nuxt ｜ ✅ Vue + Vite) - The useApiFetch / useLazyApiFetch / useClientApiFetch trio plus useUploadWithProgress / useDownloadWithProgress, providing multi-endpoint support, automatic authentication, business status-code checks, data unwrapping, Toast notifications, and progress monitoring; supports request contracts and reports HTTP status separately from business codes. Static Nuxt apps can call external APIs directly.
 - **Type safety** - Full TypeScript type inference, from Schema to form data, with component prop callbacks and event handler types derivable via indexed access.
 - **AI friendly** - Built-in MCP Server and llms.txt, so components, composables, and docs can be retrieved by AI agents.
 
@@ -33,7 +33,11 @@ Forms, tables, components, and theming build on Nuxt UI. Use them in **Nuxt 4** 
 ### Use a Template
 
 ```bash
+# Nuxt 4
 npm create nuxt@latest -- -t gh:mhaibaraai/movk-nuxt-starter
+
+# Vue + Vite
+npx giget@latest gh:mhaibaraai/movk-nuxt-starter/vue my-app
 ```
 
 Or create a repository from the [Movk Nuxt Starter](https://github.com/mhaibaraai/movk-nuxt-starter) template on GitHub.
@@ -68,7 +72,7 @@ export default defineNuxtConfig({
 
 ### Vue / Vite
 
-In a plain Vue + Vite project, use the UI layer (components, theming, AutoForm, DataTable, non-server Composables) through the Vite plugin + Vue plugin. **The API integration domain is not available in this mode.**
+In a plain Vue + Vite project, use the UI layer (components, theming, AutoForm, DataTable, non-server Composables) through the Vite plugin + Vue plugin. Enable `api: true` for `useApi()` and `useApiFetch()`.
 
 ```bash
 pnpm add @movk/nuxt @nuxt/ui zod tailwindcss vue-router
@@ -81,7 +85,7 @@ import vue from '@vitejs/plugin-vue'
 import movk from '@movk/nuxt/vite'
 
 export default defineConfig({
-  plugins: [vue(), movk()]
+  plugins: [vue(), movk({ api: true })]
 })
 ```
 
@@ -94,7 +98,9 @@ import movk from '@movk/nuxt/vue-plugin'
 import App from './App.vue'
 
 const router = createRouter({ routes: [], history: createWebHistory() })
-createApp(App).use(router).use(movk).mount('#app')
+createApp(App).use(router).use(movk, {
+  api: { endpoints: { default: { baseURL: '/api' } } }
+}).mount('#app')
 ```
 
 ```css
@@ -103,6 +109,8 @@ createApp(App).use(router).use(movk).mount('#app')
 ```
 
 Wrap the root component in `<UApp>` (required for Toast / Tooltip / useMessageBox). See [Online Docs · Vue / Vite](https://nuxt.mhaibaraai.me/docs/getting-started/vue).
+
+For the local API demos, start `pnpm dev` on port 3000, then `pnpm dev:vue` in another terminal. Open `/api/quickstart` in either playground.
 
 ### Basic Example
 
@@ -257,7 +265,7 @@ const { data } = await useApiFetch('/users', { endpoint: 'v2' })
 File upload with progress monitoring:
 
 ```ts
-const { progress, uploading, upload, abort } = useUploadWithProgress()
+const { progress, status, upload, abort } = useUploadWithProgress()
 
 // Upload a file
 await upload('/api/upload', file, {
@@ -271,7 +279,7 @@ await upload('/api/upload', file, {
 File download with progress monitoring:
 
 ```ts
-const { progress, downloading, download, abort } = useDownloadWithProgress()
+const { progress, status, download, abort } = useDownloadWithProgress()
 
 // Download a file
 await download('/api/export/report', {

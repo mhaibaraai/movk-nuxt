@@ -1,20 +1,17 @@
 import './assets/css/main.css'
-import { createApp, defineComponent } from 'vue'
+import { createApp, defineComponent, ref } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import movkVuePlugin from '@movk/nuxt/vue-plugin'
+import { endpoints } from '../../endpoints'
+import { demoTokenKey } from './session'
 import App from './App.vue'
 
-// 复用 Nuxt playground 的演示页；负向模式排除 API 域页（依赖 useApiFetch / 上传下载，纯 Vite 不支持，
-// 必须在 glob 层排除——import.meta.glob 会为每个匹配文件生成 import()，仅过滤路由挡不住打包）
+// Nuxt 会话页使用服务端专属能力，Vue 使用本地凭据回调示例。
 const playPages = import.meta.glob([
   '../../play/app/pages/**/*.vue',
-  '!../../play/app/pages/api/**',
-  '!../../play/app/pages/data-table/pagination.vue',
-  '!../../play/app/pages/composables/use-upload-progress.vue',
-  '!../../play/app/pages/composables/use-download-progress.vue'
+  '!../../play/app/pages/api/auth.vue'
 ])
-// 本地 vue 专属页（同路径覆盖，如客户端分页）
 const localPages = import.meta.glob('./pages/**/*.vue')
 
 function toRoutePath(file: string): string {
@@ -45,8 +42,19 @@ const ClientOnly = defineComponent({
   }
 })
 
+const demoToken = ref<string | null>(null)
+
 createApp(App)
+  .provide(demoTokenKey, demoToken)
   .component('ClientOnly', ClientOnly)
   .use(router)
-  .use(movkVuePlugin)
+  .use(movkVuePlugin, {
+    api: {
+      endpoints,
+      auth: {
+        getToken: () => demoToken.value,
+        onUnauthorized: () => { demoToken.value = null }
+      }
+    }
+  })
   .mount('#app')
