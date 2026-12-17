@@ -1,7 +1,7 @@
 {
   "name": "@movk/nuxt",
   "type": "module",
-  "version": "2.0.0-beta.4",
+  "version": "2.0.0-beta.5",
   "packageManager": "pnpm@12.26.0",
   "description": "An application toolkit for Nuxt and Vue with schema-driven forms, configurable data tables, reusable components, and composables. Both runtimes support API integration.",
   "author": "YiXuan <mhaibaraai@gmail.com>",

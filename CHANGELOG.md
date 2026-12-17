@@ -1,5 +1,15 @@
 # 📋 Changelog
 
+## [2.0.0-beta.5](https://github.com/mhaibaraai/movk-nuxt/compare/v2.0.0-beta.4...v2.0.0-beta.5) (2026-12-17)
+
+### ✨ Features
+
+* **api:** 新增 Vue 模式 API 集成并同步双模式文档 ([d9ae10d](https://github.com/mhaibaraai/movk-nuxt/commit/d9ae10d96df2cd2c12b631a88cd0456aa234b784))
+
+### 👷 CI
+
+* 为 dev:prepare 步骤注入 GITHUB_TOKEN ([dc1788a](https://github.com/mhaibaraai/movk-nuxt/commit/dc1788a880038686c6ef6b2a0eeb04654d95c332))
+
 ## [2.0.0-beta.4](https://github.com/mhaibaraai/movk-nuxt/compare/v2.0.0-beta.3...v2.0.0-beta.4) (2026-12-15)
 
 ### ✨ Features
