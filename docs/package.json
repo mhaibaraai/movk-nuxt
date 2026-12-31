@@ -9,8 +9,8 @@
     "deploy": "wrangler deploy --config .output/server/wrangler.json"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.130",
-    "@ai-sdk/vue": "^4.0.191",
+    "@ai-sdk/openai": "^4.0.145",
+    "@ai-sdk/vue": "^4.0.213",
     "@comark/plugin-shiki": "^0.10.0",
     "@comark/vue": "^0.10.0",
     "@iconify-json/vscode-icons": "^1.2.104",
@@ -25,7 +25,7 @@
     "@shikijs/langs": "^4.6.0",
     "@shikijs/themes": "^4.6.0",
     "agents": "0.35.0",
-    "ai": "^7.1.1",
+    "ai": "^7.1.23",
     "json5": "^2.2.3",
     "motion-v": "^2.13.0",
     "nuxt": "^4.7.1",
